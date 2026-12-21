@@ -32,6 +32,7 @@ func launch():
 	g.testing_path=scratch
 	g.muted=true
 	root.add_child(g)
+	preload("res://../tests/with_explorer.gd").select(g)
 	await wait(4)
 	g.action("start")
 	o=g.outing

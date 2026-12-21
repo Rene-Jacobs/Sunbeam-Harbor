@@ -64,6 +64,7 @@ func run() -> void:
 	game.testing_path = ProjectSettings.globalize_path("user://fixtures/world/route-%d-%d/"%[OS.get_process_id(),Time.get_ticks_usec()])
 	game.muted = true
 	root.add_child(game)
+	preload("res://../tests/with_explorer.gd").select(game)
 	player = game.player
 	for i in 8:
 		await physics_frame

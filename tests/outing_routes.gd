@@ -46,6 +46,7 @@ func run():
 	g.testing_path=ProjectSettings.globalize_path("user://fixtures/world/outing-walk-%d-%d/"%[OS.get_process_id(),Time.get_ticks_usec()])
 	g.muted=true
 	root.add_child(g)
+	preload("res://../tests/with_explorer.gd").select(g)
 	await wait()
 	g.action("start")
 	await wait()

@@ -44,6 +44,29 @@ func go():
 	var record = Progress.new(dir)
 	var d = record.data
 	roundtrip(d,"","defaults")
+	var old=d.duplicate(true)
+	old.erase("explorer")
+	old.coins=83
+	var legacy=io.unpack_player(io.pack_player("player",old,""),"player")
+	expect(legacy.data.explorer==Progress.Roster.defaults() and legacy.data.coins==83,"0.1.0 portable upgrade")
+	old.revision=3
+	var source=FileAccess.open(dir+"island1.json",FileAccess.WRITE)
+	source.store_string(JSON.stringify(old))
+	source.close()
+	var original=FileAccess.get_sha256(dir+"island1.json")
+	var loaded=Progress.new(dir,true)
+	expect(loaded.slot==1 and loaded.data.coins==83 and loaded.data.explorer==Progress.Roster.defaults(),"Pre-selection snapshot defaults")
+	for invalid in [null,{},{"id":"pip","colors":{}},{"id":"rudder","colors":{"figby":[4,1]}},{"id":"figby","colors":{"figby":[0,.1]}},{"id":"ripple","colors":{"ripple":[0,3]}},{"id":"figby","colors":{},"extra":"bad"}]:
+		var bad=old.duplicate(true)
+		bad.revision=4
+		bad.explorer=invalid
+		malformed(bad,"Damaged explorer")
+		var broken=FileAccess.open(dir+"island2.json",FileAccess.WRITE)
+		broken.store_string(JSON.stringify(bad))
+		broken.close()
+		expect(Progress.new(dir,true).slot==1,"Damaged explorer falls back to previous revision")
+	expect(original==FileAccess.get_sha256(dir+"island1.json"),"Read-only recovery does not rewrite old data")
+	d.explorer={"id":"bloomie","colors":{"bloomie":[3,2],"slyder":[2,1]}}
 	d.pin_hash = "only-on-original"
 	d.coins=58
 	d.stars=45
@@ -121,9 +144,9 @@ func go():
 		fixture.data.erase(field)
 	fixture.save()
 	fixture.save()
-	var old=Progress.new(scratch)
+	var migrated=Progress.new(scratch)
 	var rows=FileAccess.get_file_as_string(scratch+"learning.jsonl")
-	expect(old.data.stars==29,"Synthetic checkpoint")
-	roundtrip(old.data, rows, "migrated")
+	expect(migrated.data.stars==29,"Synthetic checkpoint")
+	roundtrip(migrated.data, rows, "migrated")
 	print("Portable save checks ",checks,", failures ",failures)
 	quit(failures)

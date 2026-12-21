@@ -24,6 +24,7 @@ func launch():
 	g.testing_path=dir
 	g.muted=true
 	root.add_child(g)
+	preload("res://../tests/with_explorer.gd").select(g)
 	await wait()
 	check(g.record.directory.simplify_path().begins_with(dir.simplify_path()) and g.mode=="title","Title with isolated saves")
 	g.action("start")

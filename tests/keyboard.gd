@@ -256,6 +256,7 @@ func run():
 	g.testing_path=trial
 	g.muted=true
 	root.add_child(g)
+	preload("res://../tests/with_explorer.gd").select(g)
 	player=g.player
 	await wait(8)
 	check(g.record.directory.simplify_path().begins_with(trial.simplify_path()) and g.mode=="title","Isolated launch")

@@ -21,6 +21,7 @@ func load_game(path:String):
 	g.testing_path=path
 	g.muted=true
 	root.add_child(g)
+	preload("res://../tests/with_explorer.gd").select(g)
 	await wait(4)
 	g.action("start")
 	await wait(6)

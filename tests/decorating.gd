@@ -29,6 +29,7 @@ func fresh():
 	g.testing_path=path
 	g.muted=true
 	root.add_child(g)
+	preload("res://../tests/with_explorer.gd").select(g)
 	h=g.home
 	await wait()
 	g.action("start")

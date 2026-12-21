@@ -8,6 +8,13 @@ func run():
 	g.muted=true
 	root.add_child(g)
 	for i in 6: await process_frame
+	var args=OS.get_cmdline_user_args()
+	if args.size()>1:
+		g.action("explorers")
+		g.action("pick/"+args[1])
+		g.action("choose")
+		if g.d.explorer.id!=args[1]: quit(1);return
+	print("Explorer ",g.d.explorer.id)
 	g.action("start")
 	var fresh="harbor_version" in g.d
 	if fresh:

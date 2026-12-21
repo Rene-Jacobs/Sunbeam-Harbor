@@ -1,6 +1,6 @@
 # Test only private disposable copies. A normal engine exit on --quit-after
 # is not sufficient evidence that a suite completed, so require its summary.
-param([string[]]$Only = @())
+param([string[]]$Only = @(), [ValidateSet('rudder','bloomie','slyder','figby','ripple')][string]$Explorer)
 $ErrorActionPreference='Stop'
 . "$PSScriptRoot/paths.ps1"
 $destination=Join-Path $base "Testing/Suites"
@@ -8,6 +8,7 @@ Set-HarborSandbox $destination
 Assert-HarborSandbox
 $game=Join-Path $root 'game'
 $suites=[ordered]@{
+  'explorers' = 'Explorers \d+ checks, 0 failures'
   'foundation' = 'Foundation \d+ checks, 0 failures'
   'question_check'     = 'problems\. Failures: 0'
   'learning_check'     = 'Adaptive learning checks: \d+, failures: 0'
@@ -34,15 +35,24 @@ $suites=[ordered]@{
   'pad_parents'        = 'Controller parents \d+ checks, 0 failures'
   'keyboard'       = 'Keyboard and mouse \d+ checks, 0 failures'
 }
+$matrix=@('first_trip','free_play','bridge','story_check','decorating','pets_check','outings','outing_routes','pad_story','pad_math','pad_play','keyboard')
+$extra=@()
+if($Explorer){
+  if(!$Only.Count){$Only=$matrix}
+  $extra=@('--',"explorer=$Explorer")
+  $destination=Join-Path $destination $Explorer
+  [void][IO.Directory]::CreateDirectory($destination)
+}
 if(!$Only.Count){$Only=@($suites.Keys)}
 foreach($name in $Only){
   if(!$suites.Contains($name)){throw "Unknown suite $name"}
   $path=Join-Path $destination (($name.Replace('/','-'))+'.log')
-  $lines = & $engine --path $game --headless --fixed-fps 60 --quit-after 17000 --script "../tests/$name.gd" 2>&1
+  $lines = & $engine --path $game --headless --fixed-fps 60 --quit-after 17000 --script "../tests/$name.gd" @extra 2>&1
   $code=$LASTEXITCODE
   $lines | Out-File -LiteralPath $path -Encoding utf8
   $problems = $lines | Where-Object { "$_" -match 'FAIL |SCRIPT ERROR|^ERROR:' -and "$_" -notmatch 'Failed to read the root certificate store' }
   $summary = $lines | Select-String -Pattern $suites[$name]
+  if($Explorer -and !($lines -match "^Using explorer $Explorer$")){throw "$name did not exercise $Explorer"}
   if($problems -or $code -ne 0 -or !$summary) {
       $problems | Select-Object -First 8
       $lines | Select-Object -Last 3

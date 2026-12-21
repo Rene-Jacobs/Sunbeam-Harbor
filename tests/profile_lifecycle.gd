@@ -121,7 +121,7 @@ func compare(state:Dictionary, fields:Array, label:String):
 		check(value==state[key],label+" keeps "+key)
 
 func same(state:Dictionary, label:String):
-	compare(state,JOURNEY+LEARNING+PREFERENCES+["history"],label)
+	compare(state,JOURNEY+LEARNING+PREFERENCES+["history","explorer"],label)
 	check(is_equal_approx(state.practice,g.d.practice) and is_equal_approx(state.free,g.d.free),label+" keeps recorded times")
 	if state.pets.kind!="":
 		check(is_instance_valid(g.pets.friend) and g.home.pieces.size()==state.home.placed.size(),label+" rebuilt buddy and furnishings")
@@ -232,6 +232,12 @@ func run():
 	enter(gate.code(1))
 	check(not g.ui.parent_page.unlocked and not g.profile_action("switch"),"Incorrect PIN blocks switch")
 	g.action("back")
+	g.action("explorers")
+	g.action("pick/ripple")
+	g.action("coat")
+	g.action("accent")
+	g.action("choose")
+	check(g.d.explorer=={"id":"ripple","colors":{"ripple":[1,1]}},"Custom explorer before milestones")
 	await rich_save()
 	set_pin(gate.code(2))
 	source_pin_hash=g.d.pin_hash
@@ -242,6 +248,7 @@ func run():
 	var primary_dir=g.record.directory
 	await operate("switch")
 	defaults()
+	check(g.player.model.kind==0,"Parent Testing starts independently")
 	check(g.record.directory!=primary_dir,"Separate active directories")
 	await start()
 	await deliver()

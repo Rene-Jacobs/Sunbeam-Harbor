@@ -40,7 +40,12 @@ func run():
 	floor_mesh.material_override=StandardMaterial3D.new()
 	floor_mesh.material_override.albedo_color=Color("93bac4")
 	root.add_child(floor_mesh)
-	for id in OS.get_cmdline_user_args():
+	var standard=camera.transform
+	var ids=OS.get_cmdline_user_args()
+	if ids.is_empty(): ids=PackedStringArray(["0","1","2","3","4","5"])
+	for id in ids:
+		camera.transform=standard
+		camera.size=2.18
 		var a=Avatar.new()
 		a.kind=int(id)
 		root.add_child(a)
@@ -52,6 +57,15 @@ func run():
 		for i in 144:
 			a.pose(1./60.,0.,false)
 			if i in [51,143]: await take("%s-action%s"%[id,i])
+		a.gesture=-1.
+		camera.size=1.29 if a.kind==1 else 1.14
+		camera.position.y=a.head.global_position.y+(.19 if a.kind==1 else .065)
+		camera.rotation=Vector3(0,PI,0)
+		for mood in a.Roster.EXPRESSIONS:
+			a.clock=.44
+			a.expression=mood
+			for i in 30: a.pose(1./60.,0.,false)
+			await take("%s-%s"%[id,mood])
 		a.free()
 	print("Studio complete")
 	quit()

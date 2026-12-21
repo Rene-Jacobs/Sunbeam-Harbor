@@ -47,6 +47,7 @@ func launch(seed_value:=32):
 	g.testing_path=dir
 	g.muted=true
 	root.add_child(g)
+	preload("res://../tests/with_explorer.gd").select(g)
 	player=g.player
 	await wait(7)
 	g.pad.sim_connect(PAD,"Xbox Wireless Controller")
