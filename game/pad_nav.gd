@@ -179,6 +179,11 @@ func refresh():
 	ring.visible=on
 	if on:
 		var rect=box.get_global_rect()
+		if g.mode=="explorers":
+			# Keep the focused control distinct from the gold confirmed candidate.
+			rect=rect.grow(1.5)
+		var color=Color("43efec") if g.mode=="explorers" else Color("ffae15")
+		ring.get_theme_stylebox("panel").border_color=color
 		rim.position=rect.position-Vector2(7,7)
 		rim.size=rect.size+Vector2(14,14)
 		ring.position=rect.position-Vector2(5.5,5.5)

@@ -8,6 +8,7 @@ var models=[]
 var draft:Dictionary
 var origin:String
 var selected:int
+var spotlight:=0.
 var angle:=0.
 var portrait:=false
 
@@ -15,6 +16,7 @@ func setup(game,small:=false):
 	origin=game.mode
 	draft=game.d.explorer.duplicate(true)
 	selected=Roster.IDS.find(draft.id)
+	spotlight=selected
 	portrait=small
 	mouse_filter=Control.MOUSE_FILTER_IGNORE
 	size=Vector2(1280,720)
@@ -66,13 +68,21 @@ func model_for(i:int):
 	return a
 
 func _process(dt):
+	if not portrait and absf(spotlight-selected)>.001:
+		spotlight=lerpf(spotlight,selected,1.-exp(-dt*17.))
+		queue_redraw()
 	for i in models.size():
 		var a=models[i]
+		if not portrait and i!=selected:
+			a.idle=0.
+			if a.gesture>=0:
+				a.gesture_weight=move_toward(a.gesture_weight,0.,dt*10.)
+				if a.gesture_weight<=0.: a.gesture=-1.
 		a.pose(dt,0.,false)
 		if portrait: continue
 		a.expression="happy" if a.gesture<0 else ""
 		a.rotation.y=lerp_angle(a.rotation.y,angle if i==selected else 0.,1.-exp(-dt*10.))
-		a.scale=Vector3.ONE*lerpf(a.scale.x,1.026 if i==selected else .942,1.-exp(-dt*10.))
+		a.scale=Vector3.ONE*lerpf(a.scale.x,1.038 if i==selected else .928,1.-exp(-dt*10.))
 
 func action(game,id:String):
 	match id:
@@ -121,6 +131,8 @@ func draw_menu(u):
 		var key="pick/"+Roster.IDS[i]
 		var b=u.btn("",x-103,404,206,72,key,u.GOLD if i==selected else u.PAPER)
 		if i==selected: b.set_meta("first",true)
+		if i==selected:
+			u.card(x-18,472,36,6,u.TIDE,3,0)
 		u.txt(names[0],x-103,405,206,38,28,u.INK,true,true)
 		u.txt(names[1],x-103,442,206,29,19,u.INK)
 		var hit=Control.new()
@@ -129,7 +141,7 @@ func draw_menu(u):
 		u.place(hit,x-109,91,218,308)
 	u.card(40,495,1200,168,u.PAPER,25,5)
 	var desc=Roster.ROLES[selected]+"    •    "+Roster.INTRO[selected]
-	u.txt(desc if not u.g.record.failed else "Could not save here. Try again or go back.",66,505,1148,42,23,u.INK)
+	u.txt(desc if not u.g.record.failed else "Could not save here. Try again or go back.",60,501,1160,49,26,u.INK,true,true)
 	var pair=draft.colors.get(draft.id,[0,0])
 	u.btn("Turn left",63,555,135,64,"turn_left",u.MINT,20)
 	u.btn("Turn right",209,555,135,64,"turn_right",u.MINT,20)
@@ -139,7 +151,7 @@ func draw_menu(u):
 	swatch(u,801,Roster.TRIM[selected],"accent",Roster.ACCENT[selected],pair[1])
 	u.btn("Choose "+Roster.NAMES[selected].get_slice(" ",0),967,555,250,64,"choose",u.GOLD,22)
 	u.btn("Back",38,18,116,49,"close",u.PAPER,20)
-	u.txt("Pick a friend, try a color, then choose. Your adventure stays with you.",95,624,1090,28,17,u.TIDE)
+	u.txt("Pick a friend, try a color, then choose. Your adventure stays with you.",95,624,1090,31,19,u.TIDE)
 
 func swatch(u,x,label,key,palette,index):
 	u.btn("",x,555,155,64,key,u.MINT)
@@ -177,6 +189,16 @@ func _draw():
 	for x in range(0,1320,60):
 		draw_circle(Vector2(x,373+sin(.02*x)*6),46,Color("ffedc6"))
 		draw_circle(Vector2(x,383+sin(.02*x)*6),46,Color("ffd798"))
+	var center=640+(spotlight-2)*STEP
+	var light=StyleBoxFlat.new()
+	light.set_corner_radius_all(92)
+	light.bg_color=Color("fffde657")
+	light.set_border_width_all(3)
+	light.border_color=Color("fff5bdcc")
+	draw_style_box(light,Rect2(center-112,79,224,318))
+	draw_set_transform(Vector2(center,387),0.,Vector2(1,.14))
+	draw_circle(Vector2.ZERO,109,Color("ffba38"))
+	draw_circle(Vector2.ZERO,99,Color("fff1b6"))
 	for i in 5:
 		draw_set_transform(Vector2(640+(i-2)*STEP,390),0.,Vector2(1,.134))
 		for j in 7: draw_circle(Vector2.ZERO,88-j*6,Color("86422915"))

@@ -279,17 +279,9 @@ func play_animation(delta):
 			body.position+=Vector3(.24*chase,0.,.08*chase)
 			moving=chase>.05 and chase<.98
 			toy.visible=t<.96
-			if t<.5:
-				var s=t*2
-				toy.position=origin+Vector3(-.39+1.03*s,.23+sin(s*PI)*.89,.86-.48*s)
-			elif t<.82:
-				toy.position=body.position+Vector3(.462*turn,.24+.317*(1.-turn),.322+.45*(1.-turn))
-			else:
-				toy.position=origin+Vector3(0,lerpf(.56,.089,(t-.82)/.18),.74)
 			toy.rotation.z=t*9.
 		elif now=="treat":
 			biscuit.visible=t<.55
-			biscuit.position=origin+Vector3(.34*(1.-t*2),.22+sin(t*PI)*.4,1.-.68*t)
 			biscuit.rotation.z=t*4.
 			biscuit.scale=Vector3.ONE*maxf(.01,1.-smoothstep(.42,.55,t))
 		if now and (now=="pet" or t>.46):
@@ -298,6 +290,15 @@ func play_animation(delta):
 			hearts.position=origin+Vector3(.07*sin(t*TAU),.77+heart_t*.58,.15)
 			hearts.scale=Vector3.ONE*maxf(.005,sin(heart_t*PI))
 		body.animate(elapsed+i*1.27,delta,moving,now,t)
+		# Catch and release follow the animated muzzle, including the turn.
+		if now=="toss" or now=="treat":
+			var muzzle=to_local(body.head.to_global(Vector3(0,-.138,.424)))
+			if now=="toss":
+				var flight=minf(t*2.,1.)
+				var at=(origin+Vector3(-.39,.23,.86)).lerp(muzzle,flight)+Y*sin(flight*PI)*.79
+				toy.position=at.lerp(origin+Vector3(0,.089,.74),smoothstep(.81,.95,t))
+			else:
+				biscuit.position=(origin+Vector3(.34,.22,1.)).lerp(muzzle,smoothstep(.0,.43,t))
 
 func tick(delta):
 	elapsed+=delta

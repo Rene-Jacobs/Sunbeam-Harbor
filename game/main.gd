@@ -512,10 +512,12 @@ func collect():
 	var pos=player.position
 	for i in 2:
 		if i not in d.found and gap(pos,Toys.GEARS[i])<1.38:
+			player.model.react("use",.26)
 			d.found.append(i)
 			reward("gear"+str(i),"Sun gear!   %d of 2"%d.found.size())
 	for i in 3:
 		if i not in d.ducks and gap(pos,Toys.DUCKS[i])<1.58:
+			player.model.react("happy",1.)
 			d.ducks.append(i)
 			sound.quack()
 			if d.ducks.size()==3:

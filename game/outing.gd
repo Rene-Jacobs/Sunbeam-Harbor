@@ -282,14 +282,21 @@ func _sync_mail():
 	parcel=p.finish(self,"RibbonParcel")
 	parcel.scale=Vector3.ONE*.76
 
-func _animate_mail():
-	post_flag.rotation.z=-1.5 if data.mail>=0 else sin(age*2.5)*.10
+func _process(_dt):
+	# Follow the current physics pose, including the last turn of the frame.
 	if is_instance_valid(parcel):
 		parcel.visible=data.mail>=0 and g.mode=="play" and g.player.model.visible and not g.on_bridge() and g.player.ride<0
 		if parcel.visible:
-			var yaw=g.player.model.rotation.y
-			parcel.global_position=g.player.model.torso.to_global(Vector3(0,.134,-.448))
-			parcel.rotation.y=yaw+PI
+			var rig=g.player.model
+			var chest=rig.torso.global_transform
+			var size=.76*smoothstep(.0,.8,rig.carry)
+			parcel.visible=size>.001
+			if parcel.visible:
+				var frame=chest.basis.orthonormalized()*Basis(Y,PI)
+				parcel.global_transform=Transform3D(frame.scaled(Vector3.ONE*size),chest*rig.parcel_center())
+
+func _animate_mail():
+	post_flag.rotation.z=-1.5 if data.mail>=0 else sin(age*2.5)*.10
 	for i in recipients.size():
 		var friend=recipients[i]
 		var jumping=i==joy and joy_time>0.

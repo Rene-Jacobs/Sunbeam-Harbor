@@ -6,6 +6,13 @@ const Y=Vector3.UP
 const Z=Vector3.BACK
 const O=Vector3.ZERO
 
+# Keep the detail budget on outlines. Studs, spots and fingertip pads only
+# cover a few pixels at the normal camera distance.
+func ball(at:Vector3,size:Vector3,color:Color,rotation:=Vector3.ZERO,segments:=14) -> void:
+	var diameter=size[size.max_axis_index()]
+	var cap=10 if diameter<.09 else (14 if diameter<.18 else 26)
+	super.ball(at,size,color,rotation,mini(segments,cap))
+
 func loft(rows:Array, color:Color, sides:=28, steps:=3) -> void:
 	var path: Array[Vector3]=[]
 	var widths: Array[Vector2]=[]
