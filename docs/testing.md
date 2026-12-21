@@ -2,6 +2,45 @@
 
 Use [Windows setup](windows.md). Run `./tools/run-tests.ps1` from the root. To narrow a development run, use `./tools/run-tests.ps1 -Only foundation,question_check`. A release needs all suites. The runner checks process exit, script errors and the expected completion summary. A timed exit alone cannot pass. It filters a known root certificate store message.
 
+## 0.2.0A explorer review
+
+The full run adds `explorers` to the 25 baseline suites. It exercises live keyboard, mouse and simulated pad input, draft cancellation, palette recall, camera and capsule bounds, repeated travel, stowing, jumps, the slide and both ordinary player slots. Portable tests include a missing explorer field and malformed revisions. The profile lifecycle suite follows customized Ripple through an interrupted adventure, copy, reset, backup and transfer.
+
+Use these extra passes with the same isolated setup. The runner requires an explicit explorer selection in each game driver. Each pass covers twelve gameplay and input suites. The studio produces orthographic views, signature gestures and eight expressions. The gameplay driver stages locations between cuts. Its MP4 conversion, concept sheets and local report stay outside the checkout.
+
+```powershell
+. ./tools/paths.ps1
+foreach ($id in 'rudder','bloomie','slyder','figby','ripple') {
+    ./tools/run-tests.ps1 -Explorer $id
+}
+$env:SUNBEAM_SHOTS = Join-Path $base 'Screenshots/Explorers'
+[void][IO.Directory]::CreateDirectory($env:SUNBEAM_SHOTS)
+./tools/engine.ps1 --resolution 720x800 --fixed-fps 60 --quit-after 1200 --script ../tests/studio.gd
+./tools/engine.ps1 --resolution 1280x720 --fixed-fps 30 --quit-after 1800 --script ../tests/explorer_review.gd
+./tools/engine.ps1 --resolution 1280x720 --fixed-fps 30 --quit-after 1800 --script ../tests/explorer_review.gd --write-movie "$env:SUNBEAM_SHOTS/review.avi" '--' movie
+```
+
+For each timed comparison append the explorer ID after the benchmark’s disposable path. Omit the ID to measure the default. Run one process at a time without fixed FPS. The scripted runs do not establish sustained performance or physical device coverage.
+
+### Local candidate results
+
+A clean Windows x64 checkout passed all 26 suites and all 12 additional gameplay suites for each of the five explorers. The full run covered 1,968 explorer checks, 19,880 generated problems, 237 learning checks, 78 progress checks, 358 portable checks, 88 recovery checks and 1,170 profile gameplay checks. The independent analytics calculation reproduced all five rates.
+
+Windowed and fullscreen presentation each passed 55 checks at 1280 × 720. Scenes, the synthetic dashboard export and 264 graphical controls checks passed. The unsigned ZIP passed content and Windows metadata verification. The nine negative controls rejected all nine altered samples. Two launches apiece with clean, unassigned and existing synthetic data passed, along with a redirected normal launch and a separate `Playtest.cmd --smoke` run. Windows speech, keyboard, mouse and simulated pad checks passed.
+
+The following measurements compare 0.1.0 and 0.2.0A on the same GeForce GTX 1650 Ti Max-Q laptop. Both runs used Godot 4.8 stable, GL Compatibility, Sunny, 2× MSAA, 1280 × 720 and the 60 FPS cap. See the sampling method below.
+
+| Model | Harbor FPS | Harbor p95 ms | Harbor calls | Cottage FPS | Cottage p95 ms | Cottage calls |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.1.0 otter | 59.99 | 18.51 | 263 | 60.00 | 17.27 | 216 |
+| Rudder | 59.98 | 18.99 | 293 | 59.99 | 17.50 | 251 |
+| Bloomie | 59.99 | 19.21 | 293 | 60.01 | 19.16 | 251 |
+| Slyder | 59.98 | 17.73 | 293 | 60.00 | 17.27 | 251 |
+| Figby | 59.97 | 19.01 | 289 | 60.01 | 17.32 | 245 |
+| Ripple | 59.96 | 18.57 | 275 | 60.02 | 17.61 | 224 |
+
+Average frame rates stayed close to the cap. Draw calls rose by 12–30 in the harbor and 8–35 in the cottage. The largest observed p95 increase was 1.89 ms for Bloomie in the cottage. One short pass per model cannot establish how much timing variation comes from geometry or system load. Intel UHD 630 remains unmeasured for this candidate.
+
 ## 0.1.0 local results
 
 All 25 headless suites passed, including 19,880 generated problems, 237 learning checks and 78 persistence checks. The Windows package passed fresh, unassigned and existing synthetic profile launches, plus a normal launch in redirected application storage. These results describe one Windows 11 x64 environment with Intel UHD Graphics 630, Godot 4.8 stable, GL Compatibility, PowerShell 7 and Python 3.14.
@@ -17,7 +56,7 @@ Fixtures create invented profiles, temporary PINs, malformed files, answer histo
 
 ## Supplemental checks
 
-Run `python -B tests/analytics_check.py` to reproduce all five rates from the labeled example. Package checks cover the seven original rejection cases plus a missing or altered project license. These checks and the graphical scripts are separate from the 25 headless suites.
+Run `python -B tests/analytics_check.py` to reproduce all five rates from the labeled example. Package checks cover the seven original rejection cases plus a missing or altered project license. These checks and the graphical scripts are separate from the main headless run.
 
 The presentation script checks title text, menu bounds, controller focus, start navigation and generated PCM audio samples. Inspect the reported viewport dimensions because Windows can constrain windowed sizes. The dashboard script recreates the example's event pattern in a separate profile, checks the counters and exports a disposable report.
 

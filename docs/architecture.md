@@ -23,10 +23,16 @@ flowchart LR
 
 ## Scene and interaction
 
-- `harbor.gd`, `harbor_mesh.gd`, `props.gd`, `playthings.gd` and `sunlight.gd` assemble geometry, activity props and lighting. `explorer.gd` handles locomotion and camera. `avatar.gd` poses the otter. Pip and pets have their own procedural models.
+- `harbor.gd`, `harbor_mesh.gd`, `props.gd`, `playthings.gd` and `sunlight.gd` assemble geometry, activity props and lighting. `explorer.gd` handles locomotion and camera. `avatar.gd` poses the selected explorer. Pip uses the same rig as a resident. Pets retain their own models.
 - `story.gd`, `outing.gd`, `pets.gd`, `home.gd` and `economy.gd` share the active progress dictionary. A switch rebuilds the session so a previous player's transient state does not drive the new scene.
 - `input_router.gd` and `pad_nav.gd` translate events and menu navigation into actions. `control_panel.gd` provides layout selection and input checks. `ui.gd` builds the interface. `sounds.gd` synthesizes samples. Text to speech uses installed voices.
 - `challenge.gd` and the bridge use [the same question and learning code](learning.md). `parents.gd` aggregates events for [reports](analytics.md) without recalculating skill levels.
+
+## Explorer visuals
+
+`roster.gd` owns the five stable save IDs, introductions and palettes. Pip is outside the playable ID list. The chooser in `lineup.gd` creates a separate 3D viewport for its five live previews. Back discards the draft. Choose saves through the active record and replaces only the visual child of the existing character body. During play the other four explorers are absent. A feedback portrait is temporary and reacts only after submission.
+
+`sculpt.gd` extends the shared mesh batcher with interpolated cross sections. `explorer_face.gd`, `explorer_outfit.gd` and `explorer_props.gd` construct the face pivots, limbs, clothing and field kit. The arm solver blends toward moving targets. Walking phase uses ground distance. Ripple’s front and hind flippers have separate pivots and the scoot displaces the visual torso relative to a fixed parent each frame. Collision, reach, speed, camera aim and jumps remain in the common controller.
 
 ## Persistence boundary
 
@@ -54,4 +60,4 @@ Each slot follows the Explorer branch above. `profiles.gd` keeps shared controls
 
 ## Stable identifiers
 
-`SunbeamHarborGame` is the Windows storage directory. Alternating `island1.json` and `island2.json` snapshots, `.island` transfer files, `SunbeamHarbor.LocalPlayer` and the profile schema retain their on-disk meanings. No storage migration is needed. The keyboard action prefix `island_` stays distinct from `harbor_` gamepad actions. Island mesh names and environmental descriptions refer to the setting.
+`SunbeamHarborGame` is the Windows storage directory. Alternating `island1.json` and `island2.json` snapshots, `.island` transfer files, `SunbeamHarbor.LocalPlayer` and the profile schema retain their on-disk meanings. The optional `explorer` field contains a playable ID and a sparse dictionary of integer body and accent indices by species. Older saves acquire Rudder in memory. Corrupt new fields invalidate the affected revision or transfer. The portable reader fills just the missing explorer field before checking the complete key set. The installation index, nickname, PIN and learning schema are unchanged. Older binaries may reject new portable files. Keep original backups. The keyboard action prefix `island_` stays distinct from `harbor_` gamepad actions. Island mesh names and environmental descriptions refer to the setting.

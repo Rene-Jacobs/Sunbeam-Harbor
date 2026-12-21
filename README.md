@@ -1,12 +1,14 @@
 # Sunbeam Harbor
 
-**Explore. Discover. Grow.** · Windows x64 · 0.1.0 · Pre-release / Active Development
+**Explore. Discover. Grow.** · Windows x64 · 0.2.0A · The Harbor Explorers · Local review
 
 Sunbeam Harbor is a 3D educational adventure game developed in Godot that combines open-world exploration with adaptive mathematics activities, learning analytics and automated software testing.
 
 The project explores how educational software can adjust difficulty based on independent performance, distinguish assisted answers from unaided responses and provide meaningful progress reporting while keeping player data local.
 
-Players explore Sunbeam Harbor as an otter, help Pip restore the lighthouse, complete adventures, care for pets and decorate their cottage.
+Choose Rudder the otter, Bloomie the bunny, Slyder the fox, Figby the bear or Ripple the seal. Help Pip restore the lighthouse, complete adventures, care for pets and decorate your cottage. Open **Explorers** on the title or pause screen to change your look. **Switch player** on the title screen opens the other adventure.
+
+The gameplay images below document the published 0.1.0 baseline. This development branch keeps private review captures outside Git.
 
 ![Carrying a parcel through the harbor during Pip’s mail route](media/gameplay/mail.png)
 
@@ -46,11 +48,11 @@ A single 3D scene coordinates the world, challenges and profiles. Scripts genera
 
 ## Testing and quality assurance
 
-The Windows verification run passed **25 regression suites**, including **19,880 generated math problems**, plus seven negative package checks. Input tests simulate controllers. Physical devices and human usability still need review. [Testing methods and limitations](docs/testing.md)
+The 0.2.0A verification workflow includes **26 regression suites**, a separate 12-suite run per explorer and nine negative package checks. Input tests simulate controllers. Physical devices and human usability still need review. [Testing methods and limitations](docs/testing.md)
 
 ## Privacy
 
-Play works offline without accounts, advertising or application telemetry. The parent PIN controls the menu. Local saves, reports and transfers are readable files. [Privacy and retention](PRIVACY.md)
+Play works offline without accounts, advertising or application telemetry. The parent PIN controls the dashboard, testing profile and administration. Both ordinary player slots are accessible from the title screen. Local saves, reports and transfers are readable files. [Privacy and retention](PRIVACY.md)
 
 ## Run from source
 
