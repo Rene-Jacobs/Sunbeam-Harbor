@@ -11,6 +11,8 @@ $env:LOCALAPPDATA=$trial
 $project=Get-Content -Raw -LiteralPath (Join-Path $root 'game/project.godot')
 if($project -notmatch 'config/version="(\d+\.\d+\.\d+(?:-[a-z0-9.]+)?)"'){throw 'Missing game version'}
 $version=$Matches[1]
+# 0.2.0A uses numeric Windows resources. Compare both fields exactly.
+$windowsVersion=if($version -ceq '0.2.0-alpha.1'){'0.2.0.1'}else{"$version.0"}
 
 $zip=Join-Path $output "Sunbeam-Harbor-v$version-Windows.zip"
 & python -B "$PSScriptRoot/verify.py" zip $zip
@@ -18,7 +20,7 @@ if($LASTEXITCODE){throw 'Windows package verification failed'}
 $hash=(Get-FileHash -LiteralPath (Join-Path $output 'Play/SunbeamHarbor.exe')).Hash
 $info=(Get-Item -LiteralPath (Join-Path $output 'Play/SunbeamHarbor.exe')).VersionInfo
 if($info.ProductName -ne 'Sunbeam Harbor' -or $info.FileDescription -ne 'Sunbeam Harbor' -or
-   $info.FileVersion -ne "$version.0" -or $info.ProductVersion -ne "$version.0"){throw 'Wrong Windows metadata'}
+   $info.FileVersion -ne $windowsVersion -or $info.ProductVersion -ne $windowsVersion){throw 'Wrong Windows metadata'}
 Write-Output 'Verified Windows product name, description and version'
 $expected=@('Play/How to play.txt','Play/Controller and keyboard guide.html','Play/Sunbeam Harbor License.txt','Play/Licenses.txt','Play/Parents and updates.txt','Play/SunbeamHarbor.exe')
 $z=[IO.Compression.ZipFile]::OpenRead($zip)

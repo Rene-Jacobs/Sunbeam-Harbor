@@ -1,4 +1,4 @@
-Sunbeam Harbor • Windows 0.1.0
+Sunbeam Harbor • Windows 0.2.0A  •  Private review
 Pre-release • Active Development
 
 GET STARTED
@@ -22,8 +22,10 @@ after any PIN change. Without the key or PIN, keep the old folder intact.
 A new Windows account can start fresh and import prior single-player exports.
 
 PLAYERS
-Open Parents > Profiles & saves. The first player starts as Explorer. The
-second starts as Scout. Switch player, then confirm to open the other slot.
+At the title, Switch player opens the other ordinary slot without a PIN.
+The two slots start as Explorer and Scout. Both players can access both
+adventures. The PIN still guards Parent Testing and profile management.
+Open Parents > Profiles & saves for nicknames, transfers and recovery.
 Choose a nickname for the active player using the letters on screen, your
 controller or the keyboard. Use a fictional name of 1 to 9 letters. Choose a
 different nickname for each slot. Nicknames stay here. Each launch returns
@@ -35,7 +37,9 @@ Changes made in Testing stay there. Switching back returns to player one.
 
 TRANSFERS AND REPORTS
 Export Player Save creates one .island file in Transfers. It includes the
-active adventure, settings, math progress and detailed learning history.
+active adventure, explorer colors and selection, settings, math progress
+and detailed learning history. Older saves open with Rudder. Use this build
+or newer for new transfers. Keep an original backup before updating.
 Keep it private. It excludes the installation PIN, nickname and controls.
 On the other PC select the same slot and choose Import Player Save. Browse
 or use Transfers. Review the preview before confirming. Files are checked
@@ -46,8 +50,9 @@ Export CSV saves a local SunbeamHarbor-learning report. Do not send reports to o
 RESET AND UPDATE
 Reset Adventure Progress keeps learning. Reset Math Learning History keeps
 the adventure. Reset Entire Player Profile clears both for that player.
-Settings remain. Restore Previous Backup can reverse a replacement. Resets
-leave older snapshots, exports, reports and backups on disk. Close the game
+Settings remain. A full reset also returns the player to Rudder.
+Restore Previous Backup can reverse a replacement. Resets leave older
+snapshots, exports, reports and backups on disk. Close the game
 before copying the whole data folder for a private backup. Keep that backup
 together. Do not run two copies. Extract updates to new folders and keep
 the previous version until you have verified your progress.
