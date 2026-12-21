@@ -8,6 +8,7 @@ Set-HarborSandbox $destination
 Assert-HarborSandbox
 $game=Join-Path $root 'game'
 $suites=[ordered]@{
+  'motion_check' = 'Motion \d+ checks, 0 failures'
   'explorers' = 'Explorers \d+ checks, 0 failures'
   'foundation' = 'Foundation \d+ checks, 0 failures'
   'question_check'     = 'problems\. Failures: 0'
