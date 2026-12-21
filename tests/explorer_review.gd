@@ -66,6 +66,8 @@ func run():
 	g.muted=true
 	root.add_child(g)
 	p=g.player
+	g.sound.music=movie
+	g.sound.fx=movie
 	await wait(18)
 	await shot("title")
 	g.action("explorers")
@@ -84,6 +86,7 @@ func run():
 	g.ui.render(g)
 	await scene(Vector3(-1,0,14),0.)
 	await shot("play-rudder")
+	await scene(Vector3(-1,0,5.5),.08)
 	await travel(Vector2.RIGHT,25)
 	p.jump=true
 	await travel(Vector2.LEFT,31,true)
@@ -132,6 +135,7 @@ func run():
 	await switch_to("ripple")
 	await scene(Vector3(4.4,0,9.1),-.29)
 	await shot("play-ripple")
+	await scene(Vector3(2,0,4.9),-.1)
 	await travel(Vector2.LEFT,33)
 	p.jump=true
 	await travel(Vector2.RIGHT,32,true)
@@ -150,6 +154,7 @@ func run():
 		await shot("colors-"+id)
 	g.action("choose")
 	g.action("close")
-	await wait(29)
+	g.sound.music=false
+	await wait(42)
 	print("Explorer review complete ",root.size)
 	quit()
