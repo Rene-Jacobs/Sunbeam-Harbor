@@ -1,6 +1,7 @@
 extends Node3D
 
 const Economy=preload("res://economy.gd")
+var lineup
 var story=preload("res://story.gd").new()
 var home=preload("res://home.gd").new()
 var pets=preload("res://pets.gd").new()
@@ -66,6 +67,7 @@ func _ready():
 	profiles=preload("res://profiles.gd").new(testing_path if testing_path else "user://",selected_profile)
 	record=profiles.open_player()
 	d=record.data
+	player.wear(d.explorer)
 	quiz.setup(self)
 	for obj in [lighting,harbor,props,toys,pip,player,sound,ui]: add_child(obj)
 	add_child(story)
@@ -174,6 +176,7 @@ func _check_controls():
 	get_tree().quit()
 
 func earn():
+	player.model.react("delighted")
 	d.coins+=Economy.PAY
 
 func pay(price:int)->bool:
@@ -208,7 +211,7 @@ func title_view():
 	player.model.rotation.y=PI-.3
 	pip.position=Vector3(1.96,0,12.03)
 	pip.rotation.y=PI-.45
-	player.look(Vector3(0,1.16,16.4),Vector3(-.57,1.23,12.3))
+	player.look(Vector3(0,1.16,16.4),Vector3(-.57,1.032,12.3))
 
 func resume_position():
 	var a=d.position
@@ -227,7 +230,7 @@ func resume_position():
 	first_steps=not d.meet
 
 func save():
-	if mode not in ["title","settings","help","parents"] and player.ride<0 and not module_for(mode) and player.position.y>=-.02:
+	if mode not in ["title","settings","help","parents","explorers"] and player.ride<0 and not module_for(mode) and player.position.y>=-.02:
 		var p=player.position if player.is_on_floor() else respawn
 		if p.y>2.7 or on_plot(p): p=respawn
 		d.position=[p.x,maxf(.02,p.y),p.z]
@@ -306,6 +309,9 @@ func checkpoint():
 	return Vector3(0,.08,-3.79-4*d.rows)
 
 func show_mode(next:String):
+	if mode=="explorers" and next!="explorers":
+		lineup.queue_free()
+		lineup=null
 	if next in ["help","settings","parents"]: parent_menu=mode
 	if mode!=next and not muted and voice!="": DisplayServer.tts_stop()
 	mode=next
@@ -325,6 +331,8 @@ func show_mode(next:String):
 		player.jump=false
 		player.velocity=Vector3.ZERO
 	match mode:
+		"talk":
+			player.model.react("curious",4.)
 		"activity":
 			activity_camera(quiz.q.skill)
 		"build":
@@ -492,6 +500,7 @@ func refresh_hud():
 	if record.failed or record.learn.log_failed: ui.hint.text="Could not save here"
 
 func reward(key:String,s:String):
+	player.model.react("delighted")
 	record.star(key)
 	sound.chime()
 	sync_world()
@@ -527,11 +536,22 @@ func interact():
 		confirm_path()
 		return
 	var what=near_action()[0]
+	if what: player.model.react("use",.54)
 	if module_for(what):
 		action(what)
 		return
 	match what:
 		"pip":
+			# Frame both faces clear of the dialogue card, even with tall ears.
+			var across=(player.position-PIP).slide(Vector3.UP).normalized()
+			if across.length_squared()>.5:
+				var center=(player.position+PIP)*.5
+				var side=across.cross(Vector3.UP)
+				var eye=center+side*2.91+across*.74+Vector3.UP*1.47
+				player.look(eye,center+Vector3.UP*.684)
+				player.model.rotation.y=atan2(across.x,across.z)+.26
+				pip.rotation.y=atan2(-across.x,-across.z)-.39
+			pip.signature()
 			route="story"
 			if not d.meet:
 				d.meet=true
@@ -583,6 +603,7 @@ func interact():
 				sound.chime()
 				story.sync()
 				save()
+				player.model.react("surprised")
 				announce("A winding handle! Fit it at the door.")
 		"tower":
 			route="story"
@@ -657,6 +678,7 @@ func confirm_path():
 	var key="glass%d-%d"%[d.cycle,d.rows]
 	var right=record.learn.submit("bridge",idx)
 	mark_goal()
+	player.model.react("delighted" if right else "encouraging",2.4)
 	if right:
 		record.star(key)
 		d.rows+=1
@@ -712,6 +734,22 @@ func action(id:String):
 	if profiles.state.is_empty() and id=="parents": return
 	if mode=="title" and id!="parents": profile_notice=""
 	if player.ride>=0 and id not in ["parents","pause","close","title","home","settings","help","back","voice","fx","music","window","quality","speed","bag","atlas"]: return
+	if mode=="explorers":
+		lineup.action(self,id)
+		return
+	if id=="explorers" and mode in ["title","pause"]:
+		lineup=preload("res://lineup.gd").new()
+		ui.add_child(lineup)
+		ui.move_child(lineup,0)
+		lineup.setup(self)
+		show_mode("explorers")
+		return
+	if id=="other_player" and mode=="title" and profiles.active in ["player","guest"] and not profiles.pending():
+		if profiles.perform("guest","",record):
+			replacing=true
+			record.locked=true
+			_replace_profile.call_deferred(profiles.label()+" is ready.")
+		return
 	var module=module_for(id)
 	if module:
 		if (mode=="play" or module_for(mode)==module) and retry<=0: module.action(id)
@@ -913,7 +951,8 @@ func _physics_process(delta):
 	if notice_time>0:
 		notice_time-=delta
 		if notice_time<=0: ui.set_toast("")
-	if mode=="title":
+	player.model.carrying=mode=="play" and d.outing.get("mail",-1)>=0 and not on_bridge() and player.ride<0
+	if mode in ["title","talk"]:
 		player.model.pose(delta,0,false)
 		return
 	if mode!="play": return
@@ -923,6 +962,7 @@ func _physics_process(delta):
 			announce("Quack! Again?",1.5,false)
 		return
 	if retry>0:
+		player.model.pose(delta,0.,false)
 		retry=maxf(0,retry-delta)
 		var f=1-retry/.72
 		player.position=old_pos.lerp(checkpoint(),f)+Vector3.UP*sin(PI*f)*1.15

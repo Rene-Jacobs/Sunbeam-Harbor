@@ -59,7 +59,7 @@ func rebuild():
 	var page=key()
 	if screen!=page:
 		if screen and selected and not screen.begins_with("quiz/"): memory[screen]=selected
-		selected=memory.get(page,"")
+		selected="" if page=="explorers" else memory.get(page,"")
 		if page.contains("confirm") or page.contains("unlock") or page.contains("/reset/") or page.contains("/restore/"): selected=""
 		screen=page
 		pad.menu_changed()

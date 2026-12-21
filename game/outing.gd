@@ -280,15 +280,16 @@ func _sync_mail():
 		p.ring(Y*.327+X*side*.078,.089,.023,RED,Vector3(PI/2,0,-side*.5),12)
 	_symbol(p,Z*.296,.198,data.mail)
 	parcel=p.finish(self,"RibbonParcel")
+	parcel.scale=Vector3.ONE*.76
 
 func _animate_mail():
 	post_flag.rotation.z=-1.5 if data.mail>=0 else sin(age*2.5)*.10
 	if is_instance_valid(parcel):
-		parcel.visible=data.mail>=0 and g.mode=="play" and g.player.model.visible and not g.on_bridge()
+		parcel.visible=data.mail>=0 and g.mode=="play" and g.player.model.visible and not g.on_bridge() and g.player.ride<0
 		if parcel.visible:
 			var yaw=g.player.model.rotation.y
-			parcel.position=g.player.position+Vector3(.56,.86+sin(age*3.)*.023,.075).rotated(Y,yaw)
-			parcel.rotation.y=g.player.yaw
+			parcel.global_position=g.player.model.torso.to_global(Vector3(0,.134,-.448))
+			parcel.rotation.y=yaw+PI
 	for i in recipients.size():
 		var friend=recipients[i]
 		var jumping=i==joy and joy_time>0.

@@ -1,5 +1,6 @@
 extends RefCounted
 
+const Roster = preload("res://roster.gd")
 const Learning = preload("res://learning.gd")
 
 # Each slot is a complete snapshot. Never overwrite the last good one.
@@ -28,7 +29,9 @@ const MAX_JSON_INT := (1 << 53) - 1
 func _init(where:String, read_only:=false):
 	directory = where
 	locked = read_only or where.is_empty()
+	# Optional in pre-Explorers snapshots. Never rewrite a read-only generation.
 	default_data = data.duplicate(true)
+	data.explorer=Roster.defaults()
 	if where.is_empty():
 		_upgrade_harbor()
 		learn=Learning.new(self)
@@ -45,6 +48,7 @@ func _init(where:String, read_only:=false):
 		if _valid_snapshot(raw) and raw.revision > data.revision:
 			slot=i
 			data=raw
+	if not data.has("explorer"): data.explorer=Roster.defaults()
 	var migrate := slot != 0 and not data.has("learning_version")
 	if migrate and not read_only:
 		_archive_original()
@@ -125,6 +129,7 @@ func _whole(n, maximum := MAX_JSON_INT) -> bool:
 func _valid_snapshot(raw) -> bool:
 	if raw is not Dictionary or not _whole(raw.get("version")) or raw.version != 1:
 		return false
+	if raw.has("explorer") and not Roster.valid(raw.explorer): return false
 	for key in default_data:
 		if not raw.has(key):
 			return false

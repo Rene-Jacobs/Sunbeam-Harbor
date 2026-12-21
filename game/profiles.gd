@@ -341,6 +341,7 @@ func _reset(op:String, old:Dictionary) -> Dictionary:
 	for skill in fresh.skills: fresh.skills[skill]=Learning._new_skill(fresh.settings.start)
 	if op=="entire": return {"data":fresh,"history":""}
 	if op=="adventure":
+		fresh.explorer=previous.explorer.duplicate(true)
 		for key in ["skills","practice","daily","schedule","serial","tries","hinted"]:
 			fresh[key]=previous[key]
 		# Preserve unfinished optional missions. A new story starts at its first gear.

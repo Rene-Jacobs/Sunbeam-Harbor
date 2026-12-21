@@ -290,7 +290,8 @@ func _input(e):
 			if quick_help: close_help()
 			else: show_help()
 			return
-		if g.mode.begins_with("ctl_") or purchase:
+		var menu_keys=g.mode in ["title","pause","explorers"] and (e.keycode in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_TAB] or ((nav.keyboard_nav or g.mode=="explorers") and e.keycode in [KEY_ENTER,KEY_SPACE,KEY_KP_ENTER]))
+		if menu_keys or g.mode.begins_with("ctl_") or purchase:
 			get_viewport().set_input_as_handled()
 			var key=e.keycode
 			if key==KEY_F9 and not purchase: panel.restore()

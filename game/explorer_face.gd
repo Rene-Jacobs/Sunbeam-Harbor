@@ -86,7 +86,7 @@ func _expression() -> void:
 		brow.rotation.y=-s*.47
 		if kind==5: brow.position.z=-.282
 		if kind==3: brow.position=Vector3(.178*s,.18,-.193)
-		if kind==2: brow.position=Vector3(.145*s,.122,-.258)
+		if kind==2: brow.position=Vector3(.145*s,.113,-.279)
 		if kind==4: brow.position.y=.129
 		a.brows.append(brow)
 	if kind==5:
@@ -156,9 +156,9 @@ func _fox(p) -> void:
 	for s in [-1,1]:
 		band.ball(Vector3(.403,.091+s*.064,.041),Vector3(.193,.085,.09),a.trim,Z*.55*s,22)
 	a.hat=band.finish(a.head,"KnottedBand")
-	a.hat.rotation.z=-.075
-	a.hat.position.y=.058
-	a.hat.scale=Vector3(.977,.98,.95)
+	a.hat.rotation.z=-.051
+	a.hat.position.y=.076
+	a.hat.scale=Vector3(.946,.885,.924)
 
 func _bear(p) -> void:
 	a.head.scale=Vector3(1.19,1.16,1.1)

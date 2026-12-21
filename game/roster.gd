@@ -4,10 +4,10 @@ const IDS = ["rudder","bloomie","slyder","figby","ripple"]
 const NAMES = ["Rudder Tidewell","Bloomie Meadowbell","Slyder Redfern","Figby Honeywick","Ripple Seabrook","Pip Copperbolt"]
 const ROLES = ["Captain","Naturalist","Treasure hunter","Storyteller","Marine explorer"]
 const INTRO = [
-	"I’m the captain. Wave if you spot a sail!",
+	"I’ll steer us home. Wave if you spot a sail!",
 	"I study nature. Let’s see who lives in a daisy.",
 	"I follow treasure maps. Can you find the secret trail?",
-	"I’m the librarian. Every adventure makes a good story!",
+	"Every adventure makes a good story. Let’s find one!",
 	"I explore the sea. Let’s scoot down to the beach!"
 ]
 const FUR = [

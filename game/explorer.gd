@@ -16,6 +16,19 @@ var lean:=0.0
 var once:=false
 var pad
 
+func wear(selection:Dictionary):
+	var index=model.Roster.IDS.find(selection.id)
+	var colors=selection.colors.get(selection.id,[0,0])
+	if index==model.kind and colors==model.colors: return
+	var next=preload("res://avatar.gd").new()
+	next.kind=index
+	next.colors=colors.duplicate()
+	next.rotation.y=model.rotation.y
+	next.visible=model.visible
+	model.free()
+	model=next
+	if is_inside_tree(): add_child(model)
+
 func _ready():
 	add_child(model)
 	var shape=CapsuleShape3D.new()
@@ -70,9 +83,12 @@ func walk(dt):
 		grace=0
 	jump=false
 	move_and_slide()
+	var before=model.rotation.y
 	if v.length()>.05:
 		model.rotation.y=lerp_angle(model.rotation.y,atan2(-dir.x,-dir.z),1-exp(-dt*16.0))
-	model.pose(dt,Vector2(velocity.x,velocity.z).length(),not is_on_floor())
+	model.turning=lerpf(model.turning,clampf(angle_difference(before,model.rotation.y)*6.,-1.,1.),1.-exp(-dt*9.))
+	var actual=get_real_velocity()
+	model.pose(dt,Vector2(actual.x,actual.z).length(),not is_on_floor())
 
 func look(eye:Vector3,at:Vector3):
 	cam.position=eye

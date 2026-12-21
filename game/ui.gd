@@ -120,13 +120,21 @@ func render(game):
 	if mode in ["pause","settings","bag","help","atlas"]:
 		card(0,0,1280,720,Color("0927448f"),0,0)
 	match mode:
+		"explorers": g.lineup.draw_menu(self)
 		"parents":
 			parent_page=preload("res://parents.gd").new()
 			base.add_child(parent_page)
 			parent_page.setup(g)
 			return
 		"missions": g.quiz.draw_board()
-		"activity": g.quiz.draw()
+		"activity":
+			g.quiz.draw()
+			if g.quiz.tier==0 and (g.quiz.finished or g.quiz.retry_face):
+				card(199,124,220,225,PAPER,31,5)
+				card(207,132,204,210,MINT,26,0)
+				var face=preload("res://lineup.gd").new()
+				base.add_child(face)
+				face.setup(g,true)
 		"title":
 			btn("Parents",1109,644,143,53,"parents",PAPER,20)
 			var note=g.profile_notice
@@ -146,6 +154,9 @@ func render(game):
 				btn("Let’s play!",126,425,400,80,"start",GOLD,36)
 				btn("How to play",126,524,202,55,"help",PAPER,23)
 				btn("Settings",344,524,182,55,"settings",MINT,23)
+				btn("Explorers",649,572,211,56,"explorers",GOLD,23)
+				if g.profiles.active!="testing" and not g.profiles.pending():
+					btn("Switch player",878,572,233,56,"other_player",MINT,22)
 			btn("Exit",24,650,113,49,"exit",INK,21)
 		"play":
 			card(20,18,404,78,DARK,22)
@@ -198,6 +209,7 @@ func render(game):
 			for i in 6:
 				btn(["Keep playing","My bag","How to play","Settings","Back to the square","Save & title"][i],437,181+i*69,406,55,
 					["close","bag","help","settings","home","title"][i],GOLD if i==0 else MINT)
+			if g.player.ride<0: btn("Explorers",936,180,220,58,"explorers",GOLD,22)
 			txt("Saved on this computer" if not g.record.failed else "Could not save",394,596,492,28,17,TIDE)
 		"settings":
 			card(311,56,658,606)

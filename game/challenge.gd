@@ -26,6 +26,7 @@ var tier:=0
 var tool:="Frames"
 var tally:=0
 var result:=""
+var retry_face:=false
 var finished:=false
 var batch:=0
 var active_board:=false
@@ -43,6 +44,7 @@ func bind_question(location:String, skill:String):
 	text=""
 	pick=-1
 	tier=0
+	retry_face=false
 	result=""
 	tool="Frames"
 	tally=0
@@ -331,7 +333,9 @@ func action(id:String):
 func submit():
 	var answer=int(text) if q.choices.is_empty() else pick
 	var correct=g.record.learn.submit(slot,answer)
+	retry_face=not correct
 	g.mark_goal()
+	g.player.model.react("delighted" if correct else "encouraging")
 	if not correct:
 		result="Take another look. You can try again!"
 		text=""
