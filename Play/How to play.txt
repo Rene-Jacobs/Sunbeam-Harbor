@@ -1,0 +1,68 @@
+Sunbeam Harbor
+The Lighthouse That Hiccupped  •  Version 0.1.0
+
+Double-click SunbeamHarbor.exe and choose Let’s play! Each launch starts on player one.
+Parents can choose nicknames and change players under Profiles & saves.
+
+PLAY WITH A CONTROLLER
+The bottom face button starts play and jumps. Walk with the left stick.
+Push farther to run. Look with the right stick. Click it to center.
+Near Pip, use X on Xbox, Square on PlayStation or Y on Switch Pro.
+Choose with the bottom face button and go back with the right one.
+Tap View, Share, Create or minus for the map. Hold it for the picture
+guide. Press F1 on the keyboard for the same guide.
+
+In math, choose digits or an answer, then Check. On glass, walk to a
+lane and press the bottom button to choose. Down on the direction pad
+opens Pets. Up opens Math. You can change controls as you play.
+
+See Controller and keyboard guide.html for all layouts and activities.
+Open Settings > Controls to test the buttons or change the camera.
+
+TRY THIS FIRST
+Follow the paw prints to meet a puppy, kitten and bunny. Play with all
+three for free. Pick a favorite when you’re ready.
+
+Press M and choose Pip’s mail. Pick up a parcel at the red postbox.
+Match its picture to a door and press E to deliver it. Then try Picnic
+or Beach. Each finished outing earns 10 coins. Two pay for one buddy
+with a bed and toy. Pick a name and confirm. No math needed.
+
+Use the map to switch plans. Wander turns off the arrow. Visit an
+outing’s starting point to continue or start it again. Keep your coins.
+
+AT HOME
+Your cottage already has a lamp and a welcome rug. Go inside and press C.
+Choose an item and a green spot. Use Place to keep it. Select it again
+to move it. Try R to turn it, C for color, Z to undo and Delete to
+store. Cancel drops the preview. Done takes you back to your room.
+Try E near a lamp, toy or chair. Find new things at the yellow shop.
+
+THE LIGHTHOUSE THAT HICCUPPED
+Pick Lighthouse on the map for the story. Meet Pip, find two gears,
+operate the press, balance the baskets and pull the fruit lever. Bring
+the ducks back together. Walk to a glass path and press E to choose.
+Find the handle, fit it, solve the pattern and turn the key. Bring your
+lighthouse lamp to the bedside table. Play as long as you want.
+
+Hear repeats a clue. For a number question, enter digits and choose
+Check or press Enter. Hint gives help. Explore lets you come back later.
+Math opens extra practice. The daily goal never locks anything.
+
+KEYBOARD AND MOUSE
+Walk             WASD or arrow keys       Run       Hold Shift
+Jump             Space                    Use       E or yellow button
+Look             Drag mouse or Q and R    Zoom      Mouse wheel
+Map              M                         Face clue F on a marked route
+Bag              Tab                       Practice  P
+Decorate         C inside your cottage     Buddy     B after adoption
+Full screen      F11                       Pause     Esc
+
+Try the slide, collect pearls or visit the block yard. Pick a square,
+press E to build and Backspace to remove. If you get stuck, press Esc
+and choose Back to the square. To leave, use Esc, Save & title, Exit.
+
+This unsigned Windows x64 game keeps two players and Parent Testing separate.
+See Parents and updates.txt for the parent menu and transfers.
+Keep Licenses.txt with it. Windows supplies the offline English voice.
+No account needed. A parent should set a local PIN before play.

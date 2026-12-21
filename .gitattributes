@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.png binary
+*.gd text eol=lf
+*.uid text eol=lf
+*.tscn text eol=lf
+*.godot text eol=lf
+*.ps1 text eol=lf
+*.csv text eol=lf

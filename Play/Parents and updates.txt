@@ -1,0 +1,59 @@
+Sunbeam Harbor • Windows 0.1.0
+Pre-release • Active Development
+
+GET STARTED
+Extract the entire ZIP into a new folder. Open Play and start SunbeamHarbor.exe.
+Keep Windows protections enabled. This unsigned development build is offline.
+Before handing over the game, open Parents and set a four-digit PIN twice.
+The first person to do this controls the dashboard. There is no default PIN.
+Allow a moment for the game to verify a PIN. Five failures pause retries for
+30 seconds in this session. The PIN guards the menu. Local records are readable
+by anyone with access to your Windows files.
+
+RECOVERY
+In Parents > Audio & PIN, choose Create recovery key. Close the game. In
+File Explorer open %APPDATA%\SunbeamHarborGame\Parent recovery and MOVE
+Harbor.key to a private offline drive. Anyone with this key can reset the PIN.
+Keep it separate from player transfers. Making a new key retires any older key.
+To use it, close the game and copy Harbor.key directly into
+%APPDATA%\SunbeamHarborGame. Open Parents > Reset with key and set a
+different PIN twice. Remove the used file. Create and store a replacement
+after any PIN change. Without the key or PIN, keep the old folder intact.
+A new Windows account can start fresh and import prior single-player exports.
+
+PLAYERS
+Open Parents > Profiles & saves. The first player starts as Explorer. The
+second starts as Scout. Switch player, then confirm to open the other slot.
+Choose a nickname for the active player using the letters on screen, your
+controller or the keyboard. Use a fictional name of 1 to 9 letters. Choose a
+different nickname for each slot. Nicknames stay here. Each launch returns
+to player one. The parent PIN and control preferences are shared locally.
+
+Parent Testing is separate. Look for Testing Mode. Copy to Parent Testing
+replaces its progress after a backup. From Testing the source is player one.
+Changes made in Testing stay there. Switching back returns to player one.
+
+TRANSFERS AND REPORTS
+Export Player Save creates one .island file in Transfers. It includes the
+active adventure, settings, math progress and detailed learning history.
+Keep it private. It excludes the installation PIN, nickname and controls.
+On the other PC select the same slot and choose Import Player Save. Browse
+or use Transfers. Review the preview before confirming. Files are checked
+for damage, format, matching slot and size up to 64 MiB. Only open trusted
+files. Transfers replace one slot without merging or synchronizing.
+Export CSV saves a local SunbeamHarbor-learning report. Do not send reports to others.
+
+RESET AND UPDATE
+Reset Adventure Progress keeps learning. Reset Math Learning History keeps
+the adventure. Reset Entire Player Profile clears both for that player.
+Settings remain. Restore Previous Backup can reverse a replacement. Resets
+leave older snapshots, exports, reports and backups on disk. Close the game
+before copying the whole data folder for a private backup. Keep that backup
+together. Do not run two copies. Extract updates to new folders and keep
+the previous version until you have verified your progress.
+
+CONTROLS
+Use Settings > Controls > Input test. F9 or both stick clicks for two
+seconds on Controls resets control preferences. Keyboard, touchpad, mouse
+and gamepad work together. Windows file operations may require the desktop.
+See Controller and keyboard guide.html for illustrated layouts.
