@@ -10,4 +10,4 @@
 | Fonts and voices | Installed system resources including fallback typefaces and Windows speech. No project font or voice files. | Do not bundle system files. Review captures and engine fallback notices. |
 | Godot and dependencies | External engine and export template. No project plugins or imported asset packs identified. | Retain the [engine and component notices](THIRD_PARTY_NOTICES.md). |
 
-The implementation documents the material used in this project. The contributor and rights record is incomplete. No claim of exclusive rights follows from the use of AI tools. Clear the game title and branding before distribution. No license for project materials is granted here.
+The implementation documents the material used in this project. The contributor and rights record is incomplete. No claim of exclusive rights follows from the use of AI tools. Clear the game title and branding before distribution. See the [Free Use License](LICENSE) for permitted uses.

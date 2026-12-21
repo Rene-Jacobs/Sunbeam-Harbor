@@ -1,6 +1,6 @@
 # Working on Sunbeam Harbor
 
-See [Windows setup](docs/windows.md), [architecture](docs/architecture.md) and [testing](docs/testing.md). Discuss scope and rights before providing code or assets. No project license has been selected.
+See [Windows setup](docs/windows.md), [architecture](docs/architecture.md) and [testing](docs/testing.md). Discuss scope and rights before providing code or assets. Review the [Free Use License](LICENSE) before sharing changes.
 
 Use a focused branch from main. Keep changes small, preserve Godot UIDs and include regression coverage. Update guides, approved input hashes and the change log when relevant. Explain visible changes, compatibility, verification steps and remaining risks.
 

@@ -1,5 +1,6 @@
-"""Negative controls run against in-memory substitutions only."""
+"""Negative controls use temporary files and in-memory substitutions."""
 from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest.mock import patch
 import sys
 import verify
@@ -17,6 +18,11 @@ def rejected(label, check, *args):
 if __name__ == "__main__":
     folder = Path(sys.argv[1])
     verify.check_play(folder)
+    with TemporaryDirectory() as temp:
+        sample = Path(temp)
+        rejected("missing project license", verify.check_license, sample)
+        (sample / verify.PROJECT_LICENSE).write_bytes(b"outdated terms")
+        rejected("altered project license", verify.check_license, sample)
     rejected("unreviewed binary input", verify.scan, b"example.verifier")
     rejected("machine path", verify.scan, b"D:" + b"/Users/example/debug")
     rejected("private marker", verify.scan, "sample.verifier".encode("utf-16le"))

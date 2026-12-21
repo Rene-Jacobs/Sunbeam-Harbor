@@ -13,12 +13,14 @@ if($project -notmatch 'config/version="(\d+\.\d+\.\d+(?:-[a-z0-9.]+)?)"'){throw 
 $version=$Matches[1]
 
 $zip=Join-Path $output "Sunbeam-Harbor-v$version-Windows.zip"
+& python -B "$PSScriptRoot/verify.py" zip $zip
+if($LASTEXITCODE){throw 'Windows package verification failed'}
 $hash=(Get-FileHash -LiteralPath (Join-Path $output 'Play/SunbeamHarbor.exe')).Hash
 $info=(Get-Item -LiteralPath (Join-Path $output 'Play/SunbeamHarbor.exe')).VersionInfo
 if($info.ProductName -ne 'Sunbeam Harbor' -or $info.FileDescription -ne 'Sunbeam Harbor' -or
    $info.FileVersion -ne "$version.0" -or $info.ProductVersion -ne "$version.0"){throw 'Wrong Windows metadata'}
 Write-Output 'Verified Windows product name, description and version'
-$expected=@('Play/How to play.txt','Play/Controller and keyboard guide.html','Play/Licenses.txt','Play/Parents and updates.txt','Play/SunbeamHarbor.exe')
+$expected=@('Play/How to play.txt','Play/Controller and keyboard guide.html','Play/Sunbeam Harbor License.txt','Play/Licenses.txt','Play/Parents and updates.txt','Play/SunbeamHarbor.exe')
 $z=[IO.Compression.ZipFile]::OpenRead($zip)
 try{ if(Compare-Object -ReferenceObject $expected -DifferenceObject @($z.Entries.FullName)){throw 'Unexpected package contents'} }finally{$z.Dispose()}
 $rich=Get-ChildItem -LiteralPath $test -Directory -Filter 'session-*' | Sort-Object LastWriteTime -Descending | Select-Object -First 1

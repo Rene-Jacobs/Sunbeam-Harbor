@@ -51,7 +51,7 @@ Get-FileHash "$output/*.zip"
 
 Stop on any error. Use a fresh output folder on every build. The default is `Sunbeam-Harbor-Local/Builds/0.1.0`. The release test needs the successful suite fixtures from the same local directory. Keep the generated Play folder together. `Playtest.cmd` beside it starts a new isolated temporary copy each time. It leaves that copy in the Windows temporary folder. Use synthetic data only.
 
-The build stages the approved game files into a fresh Temporary folder. It generates engine notices and an offline controller guide, embeds the PCK, checks the archive and compares the five ZIP entries with Play. The launcher stays outside `Sunbeam-Harbor-v0.1.0-Windows.zip`. The preset writes the product name and file description into `Play/SunbeamHarbor.exe`. Windows uses the four-part version 0.1.0.0. The export preset's relative template path resolves in staging. Use the script for exports.
+The build stages the approved game files into a fresh Temporary folder. It generates engine notices and an offline controller guide, embeds the PCK, checks the archive and compares the six ZIP entries with Play. `Sunbeam Harbor License.txt` is an exact copy of the [project license](../LICENSE). `Licenses.txt` contains the engine and third-party notices. The launcher stays outside `Sunbeam-Harbor-v0.1.0-Windows.zip`. The preset writes the product name and file description into `Play/SunbeamHarbor.exe`. Windows uses the four-part version 0.1.0.0. The export preset's relative template path resolves in staging. Use the script for exports.
 
 ## Updating the reviewed inputs
 

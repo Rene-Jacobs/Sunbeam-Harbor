@@ -73,6 +73,8 @@ The [roadmap](ROADMAP.md) prioritizes validation on another Windows PC, physical
 
 Sunbeam Harbor was developed using an AI-assisted software development workflow. Human project direction covered requirements, educational design, performance metrics, implementation priorities, evaluation, playtesting and quality assurance. OpenAI Codex assisted with programming, automated testing and technical documentation. The game adapts through explicit rules and uses no trained model.
 
-## Licensing and attribution
+## License
 
-No project license has been applied. See [asset provenance](ASSETS.md) and [third-party notices](THIRD_PARTY_NOTICES.md).
+You can play Sunbeam Harbor on your own or with your household, use it for noncommercial education, study and compile the source, make private noncommercial changes, and evaluate it for hiring or professional review, all free of charge.
+
+Commercial use, public redistribution and reuse of protected code or assets in other products require prior written permission, subject to applicable law, GitHub’s platform terms and third-party licenses. See the [Free Use License](LICENSE) and [third-party notices](THIRD_PARTY_NOTICES.md).

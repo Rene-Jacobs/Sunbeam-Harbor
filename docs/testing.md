@@ -17,7 +17,7 @@ Fixtures create invented profiles, temporary PINs, malformed files, answer histo
 
 ## Supplemental checks
 
-Run `python -B tests/analytics_check.py` to reproduce all five rates from the labeled example. The release package passed seven negative controls. These checks and the graphical scripts are separate from the 25 headless suites.
+Run `python -B tests/analytics_check.py` to reproduce all five rates from the labeled example. Package checks cover the seven original rejection cases plus a missing or altered project license. These checks and the graphical scripts are separate from the 25 headless suites.
 
 The presentation script checks title text, menu bounds, controller focus, start navigation and generated PCM audio samples. Inspect the reported viewport dimensions because Windows can constrain windowed sizes. The dashboard script recreates the example's event pattern in a separate profile, checks the counters and exports a disposable report.
 

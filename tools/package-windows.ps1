@@ -8,7 +8,7 @@ if(Test-Path -LiteralPath $dest){throw 'This version already exists. Keep the pr
 & python -B "$PSScriptRoot/verify.py" play "$output/Play"
 if($LASTEXITCODE){throw 'Player folder rejected'}
 $basePath=$output
-$files=@('Play/SunbeamHarbor.exe','Play/Licenses.txt','Play/Parents and updates.txt','Play/How to play.txt','Play/Controller and keyboard guide.html')
+$files=@('Play/SunbeamHarbor.exe','Play/Sunbeam Harbor License.txt','Play/Licenses.txt','Play/Parents and updates.txt','Play/How to play.txt','Play/Controller and keyboard guide.html')
 foreach($f in $files){
     $item=Get-Item -LiteralPath (Join-Path $basePath $f)
     if($item.LinkType -or $item.PSIsContainer){throw 'Unexpected content'}

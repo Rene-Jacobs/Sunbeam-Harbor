@@ -6,4 +6,4 @@ Sunbeam Harbor uses [Godot Engine](https://godotengine.org/license/) 4.8 stable 
 
 Git, PowerShell and Python are external development prerequisites. No additional Python packages are needed. Windows supplies local system fonts and voices. Product names identify supported input layouts. See [asset inventory](ASSETS.md) for remaining review items.
 
-Third-party terms are separate from the project's pending licensing decision.
+The [Sunbeam Harbor Free Use License](LICENSE) applies only to project materials the licensor can license. Third-party terms remain unchanged.

@@ -20,6 +20,7 @@ Copy-Item -LiteralPath $template -Destination $localTools
 Copy-Item -LiteralPath "$PSScriptRoot/credits.gd" -Destination $localTools
 Invoke-PrivacyCheck source $project
 $env:SUNBEAM_PLAY_DIR=$play
+Copy-Item -LiteralPath "$root/LICENSE" -Destination "$play/Sunbeam Harbor License.txt"
 foreach($n in 'How to play.txt','Parents and updates.txt'){
     Copy-Item -LiteralPath (Join-Path "$root/Play" $n) -Destination $play
 }

@@ -64,5 +64,6 @@ and choose Back to the square. To leave, use Esc, Save & title, Exit.
 
 This unsigned Windows x64 game keeps two players and Parent Testing separate.
 See Parents and updates.txt for the parent menu and transfers.
-Keep Licenses.txt with it. Windows supplies the offline English voice.
+Keep Sunbeam Harbor License.txt (game terms) and Licenses.txt (third-party
+notices) with the game. Windows supplies the offline English voice.
 No account needed. A parent should set a local PIN before play.

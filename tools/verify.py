@@ -11,7 +11,8 @@ from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 APPROVED = json.loads((ROOT / 'tools/approved.json').read_text())
-PLAY = {'SunbeamHarbor.exe', 'Licenses.txt', 'Parents and updates.txt',
+PROJECT_LICENSE = 'Sunbeam Harbor License.txt'
+PLAY = {'SunbeamHarbor.exe', PROJECT_LICENSE, 'Licenses.txt', 'Parents and updates.txt',
         'How to play.txt', 'Controller and keyboard guide.html'}
 BLOCK = re.compile(rb'\.verifier|[a-z]:[\\/]+users[\\/]|-----BEGIN (?:RSA |OPENSSH )?PRIVATE KEY-----\s+[a-z0-9+/=]{16,}|github_pat_[A-Za-z0-9_]{20,}|\.jsonl\s*\Z', re.I)
 
@@ -94,7 +95,17 @@ def check_exe(data):
     print('Approved embedded PCK entries:', count)
 
 
+def check_license(folder):
+    source = ROOT / 'LICENSE'
+    copy = folder / PROJECT_LICENSE
+    require(source.is_file() and not source.is_symlink(), 'Missing source license')
+    require(copy.is_file() and not copy.is_symlink(), 'Missing packaged license')
+    data = source.read_bytes()
+    require(data.strip() and copy.read_bytes() == data, 'Empty or mismatched project license')
+
+
 def check_play(folder):
+    check_license(folder)
     require({p.name for p in folder.iterdir()} == PLAY, 'Unexpected player files')
     for name in PLAY:
         item = folder / name
@@ -115,7 +126,7 @@ def check_play(folder):
             require(len(images) == 3, 'Guide images missing')
             hashes = [hashlib.sha256(base64.b64decode(i, validate=True)).hexdigest() for i in images]
             require(sorted(hashes) == sorted(APPROVED['images'].values()), 'Guide image changed')
-    print('Reviewed guide images and five player files passed')
+    print('Reviewed guide images, project license and six player files passed')
 
 
 def check_zip(path):
