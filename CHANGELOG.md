@@ -1,5 +1,13 @@
 # Sunbeam Harbor change log
 
+## 0.2.0A.1 — Character refinement and animation polish · Local review
+
+- Rounded the cast’s silhouettes and refined facial features, clothing, paws, flippers, wings and accessories. Preserved the five playable identities and Pip’s guide role.
+- Added distinct gaze, brow, posture and gesture changes to the eight expressions. Tuned blinking, stride timing, hand targets and landing poses.
+- Ripple braces with both front flippers, compresses and extends through a scoot, then settles upright. The movement controller and collision shape stay shared.
+- Updated the explorer highlight, controller focus and introduction text. Improved grip targets for mail, field tools, books and maps, plus pet catch and treat contact.
+- Added motion, resolution and performance checks. No changes to learning rules, rewards, profile formats or licensing. Development version `0.2.0-alpha.2` uses Windows resources `0.2.0.2`.
+
 ## 0.2.0A — The Harbor Explorers · Local review
 
 - Choose any of five animated 3D explorers on the title or pause screen. Turn the preview, hear an introduction, watch a gesture and try four body colors and three outfit accents per species.

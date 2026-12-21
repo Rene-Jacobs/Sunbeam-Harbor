@@ -2,6 +2,45 @@
 
 Use [Windows setup](windows.md). Run `./tools/run-tests.ps1` from the root. To narrow a development run, use `./tools/run-tests.ps1 -Only foundation,question_check`. A release needs all suites. The runner checks process exit, script errors and the expected completion summary. A timed exit alone cannot pass. It filters a known root certificate store message.
 
+## 0.2.0A.1 refinement review
+
+The full run now includes `motion_check`. It exercises all eight expressions on the six live rigs, blink recovery, idle interruptions, planted feet and flippers, jumps, stops, kit contacts and switching during a delivery. The checks use procedural targets and sampled poses. Inspect the captured movement as well, since a valid pose can still look awkward.
+
+Use the studio and explorer commands below for captures and playthroughs. Run the chooser checks and benchmarks through the isolated launcher.
+
+```powershell
+. ./tools/paths.ps1
+$env:SUNBEAM_SHOTS = Join-Path $base 'Screenshots/Focus'
+[void][IO.Directory]::CreateDirectory($env:SUNBEAM_SHOTS)
+foreach ($size in '960x540','1152x648','1280x720') {
+    ./tools/engine.ps1 --resolution $size --fixed-fps 60 --quit-after 1100 --script ../tests/lineup_sizes.gd
+}
+foreach ($id in 'rudder','bloomie','slyder','figby','ripple') {
+    $extra = @()
+    if ($id -eq 'ripple') { $extra += 'sustain' }
+    ./tools/engine.ps1 --resolution 1280x720 --quit-after 4800 --script ../tests/benchmark.gd '--' "$base/Testing" $id extended @extra
+}
+```
+
+Run the same benchmark driver against both revisions. Use separate disposable roots. The extended run adds the chooser and a 3,600-frame steering and jumping route for Ripple. The rig geometry count sums indexed triangles including hidden parts on the active explorer and Pip during play or the five chooser previews. The rendered primitive and draw counts describe the whole final frame. Memory figures use Godot’s static and video monitors. Pose cost is the median of five batches of 240 updates to those rigs after each timed window. It excludes rendering.
+
+### Candidate measurements
+
+On the GTX 1650 Ti Max-Q laptop, all 27 suites passed, as did all five sets of 12 additional gameplay tests. Both presentation passes, the dashboard export, graphical scenes, controls, five analytics rates, nine negative controls, Windows launch and speech checks and the separate isolated launcher smoke test passed. The chooser passed 269 checks at each of the three sizes above.
+
+The following figures are medians across the five explorer runs, including the median of the individual p95 values. The same benchmark driver ran on the 0.2.0A checkpoint and 0.2.0A.1 runtime. The five previews use about 12% fewer triangles. Their more complex pose updates take longer.
+
+| Scene | Build | FPS | p95 ms | Calls | Rig triangles | Pose µs |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Harbor | 0.2.0A | 59.98 | 19.21 | 293 | 61,920 | 53.91 |
+| Harbor | 0.2.0A.1 | 59.93 | 18.52 | 297 | 52,900 | 72.28 |
+| Cottage | 0.2.0A | 60.00 | 17.09 | 254 | 61,920 | 45.61 |
+| Cottage | 0.2.0A.1 | 60.00 | 17.35 | 251 | 52,900 | 63.53 |
+| Chooser | 0.2.0A | 60.01 | 17.14 | 508 | 175,308 | 115.85 |
+| Chooser | 0.2.0A.1 | 60.01 | 17.42 | 516 | 154,392 | 166.98 |
+
+On the 3,600-frame route, 0.2.0A averaged 60.00 FPS with a p95 frame time of 17.39 ms. 0.2.0A.1 averaged 60.00 FPS with a p95 frame time of 17.47 ms. The short route and the cap limit conclusions about performance headroom or sustained thermal load. Intel UHD 630 and physical controllers were unavailable for verification.
+
 ## 0.2.0A explorer review
 
 The full run adds `explorers` to the 25 baseline suites. It exercises live keyboard, mouse and simulated pad input, draft cancellation, palette recall, camera and capsule bounds, repeated travel, stowing, jumps, the slide and both ordinary player slots. Portable tests include a missing explorer field and malformed revisions. The profile lifecycle suite follows customized Ripple through an interrupted adventure, copy, reset, backup and transfer.
@@ -16,8 +55,8 @@ foreach ($id in 'rudder','bloomie','slyder','figby','ripple') {
 $env:SUNBEAM_SHOTS = Join-Path $base 'Screenshots/Explorers'
 [void][IO.Directory]::CreateDirectory($env:SUNBEAM_SHOTS)
 ./tools/engine.ps1 --resolution 720x800 --fixed-fps 60 --quit-after 1200 --script ../tests/studio.gd
-./tools/engine.ps1 --resolution 1280x720 --fixed-fps 30 --quit-after 1800 --script ../tests/explorer_review.gd
-./tools/engine.ps1 --resolution 1280x720 --fixed-fps 30 --quit-after 1800 --script ../tests/explorer_review.gd --write-movie "$env:SUNBEAM_SHOTS/review.avi" '--' movie
+./tools/engine.ps1 --resolution 1280x720 --fixed-fps 30 --quit-after 5600 --script ../tests/explorer_review.gd
+./tools/engine.ps1 --resolution 1280x720 --fixed-fps 30 --quit-after 5600 --script ../tests/explorer_review.gd --write-movie "$env:SUNBEAM_SHOTS/review.avi" '--' movie
 ```
 
 For each timed comparison append the explorer ID after the benchmark’s disposable path. Omit the ID to measure the default. Run one process at a time without fixed FPS. The scripted runs do not establish sustained performance or physical device coverage.

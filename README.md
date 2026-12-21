@@ -1,12 +1,14 @@
 # Sunbeam Harbor
 
-**Explore. Discover. Grow.** · Windows x64 · 0.2.0A · The Harbor Explorers · Local review
+**Explore. Discover. Grow.** · Windows x64 · 0.2.0A.1 · The Harbor Explorers · Local review
 
 Sunbeam Harbor is a 3D educational adventure game developed in Godot that combines open-world exploration with adaptive mathematics activities, learning analytics and automated software testing.
 
 The project explores how educational software can adjust difficulty based on independent performance, distinguish assisted answers from unaided responses and provide meaningful progress reporting while keeping player data local.
 
 Choose Rudder the otter, Bloomie the bunny, Slyder the fox, Figby the bear or Ripple the seal. Help Pip restore the lighthouse, complete adventures, care for pets and decorate your cottage. Open **Explorers** on the title or pause screen to change your look. **Switch player** on the title screen opens the other adventure.
+
+In 0.2.0A.1 the chooser highlights the active preview separately from controller focus. Watch the new flipper stroke, inspect each explorer’s gestures and turn the preview to see the refined models.
 
 The gameplay images below document the published 0.1.0 baseline. This development branch keeps private review captures outside Git.
 
@@ -48,7 +50,7 @@ A single 3D scene coordinates the world, challenges and profiles. Scripts genera
 
 ## Testing and quality assurance
 
-The 0.2.0A verification workflow includes **26 regression suites**, a separate 12-suite run per explorer and nine negative package checks. Input tests simulate controllers. Physical devices and human usability still need review. [Testing methods and limitations](docs/testing.md)
+The 0.2.0A.1 verification workflow includes **27 regression suites**, a separate 12-suite run per explorer and nine negative package checks. Input tests simulate controllers. Physical devices and human usability still need review. [Testing methods and limitations](docs/testing.md)
 
 ## Privacy
 

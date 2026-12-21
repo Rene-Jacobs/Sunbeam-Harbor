@@ -34,6 +34,12 @@ flowchart LR
 
 `sculpt.gd` extends the shared mesh batcher with interpolated cross sections. `explorer_face.gd`, `explorer_outfit.gd` and `explorer_props.gd` construct the face pivots, limbs, clothing and field kit. The arm solver blends toward moving targets. Walking phase uses ground distance. Ripple’s front and hind flippers have separate pivots and the scoot displaces the visual torso relative to a fixed parent each frame. Collision, reach, speed, camera aim and jumps remain in the common controller.
 
+### Motion and contact
+
+The rig uses local negative Z as forward. The controller supplies actual ground speed and turn input. During the planted portion of a stride, the ankle moves back in local space with the ground. Swing, landing and seated poses blend at the joints. Ripple uses a separate brace, push and recovery cycle with the ground target expressed relative to the pelvis. The torso tilts and changes length while the paired rear flippers stay near the floor. Pip steps in place at the story marker. None of these offsets feed back into physics.
+
+`explorer_props.gd` resolves the flower, lens and hinged page targets in chest space after posing the kit. The elbow solver and front flippers use the same parcel center as `outing.gd`, which updates the visible parcel after physics. The pet treats and thrown toy meet the animated pet muzzle in `pets.gd`. The chooser keeps one moving highlight under the selected model and a separate controller or keyboard focus border. The studio fixes its camera and lighting for comparison between builds.
+
 ## Persistence boundary
 
 ```mermaid
