@@ -1,6 +1,7 @@
 * text=auto eol=lf
 *.cmd text eol=crlf
 *.png binary
+/media/explorers/*.jpg binary
 *.gd text eol=lf
 *.uid text eol=lf
 *.tscn text eol=lf
