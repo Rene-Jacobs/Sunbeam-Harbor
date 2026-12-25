@@ -106,7 +106,7 @@ func export(directory:String)->String:
 		named[title]=activities[title].duplicate()
 		named[title].seconds=roundi(named[title].seconds)
 	var summary="During this session, "+phrase(counts.get("decision",0),"attempt")+" covered "+phrase(seen.size(),"distinct challenge")+". You finished "+phrase(counts.get("finish",0),"activity")+"."
-	var report={"version":"0.2.0B.1D.1","build":"0.2.0.7","summary":summary,"seconds":roundi(seconds),"counts":counts,"activities":named,
+	var report={"version":"0.2.0B","build":"0.2.0.8","summary":summary,"seconds":roundi(seconds),"counts":counts,"activities":named,
 		"frames":frames,"frames_over_33ms":slow,"mean_fps":roundi(frames/maxf(.01,seconds)),
 		"longest_active_interval_s":roundi(longest),"longest_action_gap_s":roundi(max_gap),"peak_engine_bytes":peak}
 	var stem=directory.path_join("Playtest-"+str(int(Time.get_unix_time_from_system()))+"-"+str(Time.get_ticks_msec()))

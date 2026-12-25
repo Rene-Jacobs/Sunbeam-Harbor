@@ -1,5 +1,16 @@
 # Sunbeam Harbor change log
 
+## 0.2.0B · Harbor Stories and Reading Adventures
+
+Prerelease 0.2.0-alpha.8 for Windows x64. The Windows product version is 0.2.0.8.
+
+- Explore four reading adventures, signs, Word Kites and the Harbor Storybook across five reading bands.
+- Request prerecorded US English narration, slower readings, sentence replay or individual words. Review listening support separately in Parents.
+- Walk with travel-based foot placement and distinct flipper movement. Preserve existing math progression, saves and backups.
+- Install for one Windows account or extract the portable ZIP. Both use the same game and data location. The game and installer are unsigned.
+
+The entries below describe development checkpoints. They are not separate public releases.
+
 ## 0.2.0B.1D.1 · owner review
 
 - Rebuild support, recovery and weight transfer for the five explorers and Pip. Keep existing travel speeds and Pip’s resident role.

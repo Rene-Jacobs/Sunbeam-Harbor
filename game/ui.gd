@@ -145,6 +145,8 @@ func render(game):
 				base.add_child(face)
 				face.setup(g,true)
 		"title":
+			card(931,22,316,43,DARK,15,2)
+			txt("0.2.0B   •   "+str(ProjectSettings.get_setting("application/config/version")),935,22,308,43,18,PAPER)
 			btn("Parents",1109,644,143,53,"parents",PAPER,20)
 			var note=g.profile_notice
 			if not note and not g.profiles.pending() and g.profiles.active!="testing": note="Playing as "+g.profiles.label()
@@ -220,6 +222,8 @@ func render(game):
 			var line="Replay" if g.offer else "Let’s go!"
 			btn(line+"    E",809,594,291,56,"replay" if g.offer else "close").set_meta("keys",[line+"    E",line+"    {a}"])
 		"pause":
+			card(931,22,316,43,DARK,15,2)
+			txt("0.2.0B   •   "+str(ProjectSettings.get_setting("application/config/version")),935,22,308,43,18,PAPER)
 			btn("Parents",1109,644,143,53,"parents",PAPER,20)
 			card(375,76,530,567)
 			txt("Time for a break",385,101,510,55,40,INK,true,true)

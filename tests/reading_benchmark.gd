@@ -34,6 +34,7 @@ func measure(label:String,move:=false):
 	g.player.steer=Vector2.ZERO
 	sample.sort()
 	var low_ms=(sample[207]+sample[208]+sample[209])/3.
+	print("OUTLIERS ",label," max ",sample[-1]," stalls ",210-sample.bsearch(100.,false)," ",210-sample.bsearch(250.,false)," ",210-sample.bsearch(1000.,false))
 	print("PACING ",label," median ",(sample[104]+sample[105])*.5," low ",1000./low_ms)
 	print("TAIL ",label," ",sample[207]," peak bytes ",OS.get_static_memory_peak_usage()," slice ",g.speech.current.get("size",0))
 	print("MEASURE ",label," %.2f fps %.2f ms p95 %d draws %d primitives %.2f MiB static %.2f MiB video"%[210.*1e6/(prev-start),sample[199],Performance.get_monitor(Performance.RENDER_TOTAL_DRAW_CALLS_IN_FRAME),Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME),Performance.get_monitor(Performance.MEMORY_STATIC)/1048576.,Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED)/1048576.])

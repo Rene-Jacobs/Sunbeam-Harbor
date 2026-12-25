@@ -180,3 +180,15 @@ Run all 34 suites including gait_check. It advances the production rig at 30, 60
 Use the 1D supplemental commands above, including the real-time audio test, plus the [offline bank audit](voices.md) with the pinned model available. Verify the current save reader against synthetic direct and portable documents made on the same calendar day at each donor revision. A new day resets the daily counter on load.
 
 For a paired comparison use the same reading_benchmark.gd on each checkout with --quit-after 7800. It adds rapid turns, carrying, median frame times, 1% lows (reciprocal of the average of the slowest three of 210 intervals), and per-rig pose microseconds (median of 11 batches of 120 calls). Run alone with normal timing. Inspect the completion line and actual viewport.
+
+## 0.2.0B final checks
+
+Run the default 34 suites and the previous supplemental checks. For the continuous wall-clock test use the following in a new isolated environment with no fixed time step.
+
+```powershell
+./tools/engine.ps1 --resolution 1280x720 --quit-after 140000 --script ../tests/realtime.gd
+```
+
+Check ten loops, the elapsed clock, successful final reload, stall counts and the real-time completion summary. This stays in one engine process and stages scene reloads and landmark approaches. It pre-funds adoption for the synthetic player. It exercises movement, five explorers, letters, Word Kites, math, pets, inventory, parents, reports and saves. Use the separate benchmark on a quiet GPU for paired comparisons. Slowest-frame samples in the continuous run also include scene rebuilds.
+
+The packaged smoke driver records title, process and speech timings only in the isolated check-launch path. For release testing use disposable player data, new processes and actual shortcut targets. Verify the game, portable ZIP and installed binary by hash. Test install, reinstall, earlier-version upgrade, file lock rollback and uninstall without using household profiles.

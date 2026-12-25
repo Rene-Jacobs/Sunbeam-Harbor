@@ -5,8 +5,8 @@
 | Milestone | Scope | State |
 | --- | --- | --- |
 | 0.2.0A | Explorer foundation and individual styles | Completed |
-| 0.2.0A.1 | Character refinement and animation polish | Owner approved, preserved on the explorers branch |
-| 0.2.0B | Integrated reading adventures | Local owner review |
+| 0.2.0A.1 | Character refinement and animation polish | Completed |
+| 0.2.0B | Harbor Stories and Reading Adventures | Prerelease 0.2.0-alpha.8 |
 | 0.2.0C | Combine math, reading, problem-solving and exploration in adventures | Awaiting approval |
 | 0.2.0D | Additional places, environmental improvements and exploration | Awaiting approval |
 | 0.2.0 | Integrate, optimize, test and prepare documentation and release | Awaiting approval |
@@ -15,7 +15,7 @@
 
 - Review title and controller branding, contributor rights and license scope.
 - Repeat the clean build on another Windows machine and test physical controllers.
-- Review readability, keyboard focus and installed speech voices with human testers.
+- Review readability, keyboard focus and the prerecorded narrator with human testers.
 - Check profile recovery, report interpretation and backup instructions with synthetic examples.
 
 ## Later evaluation

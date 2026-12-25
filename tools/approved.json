@@ -20,13 +20,15 @@
     "explorer_outfit.gd.uid": "2f62662db551f45ae8a84b6edb943842d83406a3e5e450975dfb86ec226f6a1e",
     "explorer_props.gd": "b53ea61f9d6b4e4a426530ae8ee8190938f6ad62b912b1806bb139cc4913e4b0",
     "explorer_props.gd.uid": "eeb041a7ff4b7cbd1e26201450b40fc1b3ea3ead2b67581a4eae02c952e28205",
-    "export_presets.cfg": "79b6e867f68f5ee799b8d91b2ecb9b83b7cfddacc5e5a8cde9eec7e1cb95747c",
+    "export_presets.cfg": "f9e868264cacd72723871eaedda7c93569d6e0bd614ab9b02f364dceb3d360e6",
     "furniture.gd": "d7384edb9ecf90c7d7a0f29528d2ed7d8cc32dc0600a7810a4e812bccbe73a90",
     "furniture.gd.uid": "7b50be1894ae02e0207a6ca8ea204c0100d08f862cc7ee59e399e3d99c27d7d0",
     "furniture_icon.gd": "81cd5881f3cda5a3677e170c5aed2c01c35b364254ff2ae13f2fcbeb20a52544",
     "furniture_icon.gd.uid": "49831e15b1bab33249397eb45bc72dea9a1091221541d5c8d51885e3a7a69222",
     "harbor.gd": "412685e183ee42bd8905325c83c76032d9f376f1eb72ed2ff0e8ab14ba48f777",
     "harbor.gd.uid": "ee17de4c76e849e122c5d9a0ec15fb5f09341dcfab89a23a8dd5ecc06df26d21",
+    "harbor_icon.gd": "bb5806bdb2bd427b6baecd030e25f31ab9bae928e1dab67df5540167bde49140",
+    "harbor_icon.gd.uid": "d666293ab30cc8d3f843e649e24652813477eeec09288b52ccf98a69b0bdbbed",
     "harbor_mesh.gd": "0f21358d59fc6f2b7da3b5487b7e2b72c5dac05add321a4831f29df598382e1e",
     "harbor_mesh.gd.uid": "67d17a35bd1feb214286ad1455519ef5e6d6001dc36994df44c969a5d2c59768",
     "home.gd": "7094470b237603e4feb30ff6c3550f4e12ca8b427a4e3ee38f5ad912f8731b7e",
@@ -37,7 +39,7 @@
     "learning.gd.uid": "81e6e883458e8387c833eee9346f11c7fd9ae3354500704b90d34ea249ca3964",
     "lineup.gd": "ff2e029b3ef6c67d38f5c9263f1845d3d16c41efa5c26aab52ddb0afd7064709",
     "lineup.gd.uid": "be81c26e701185a41be6dfffb549d03fd22660a07f944be0126d13da226427b3",
-    "main.gd": "cc503e2b49f64bd65efccf4a8da6344b0e35c3cef7413b4e9b1573786bf3cb31",
+    "main.gd": "5e39c37008a05c10efce342eb23337ccce7aec191ea3c103e4b4c6d8d1706795",
     "main.gd.uid": "f45a4ac496c2826c79cf7152739c1fa849bfe98846370babb1906f6cfba79d40",
     "main.tscn": "f48359c9ba06a9ba880016dad1f23cdcf4d4e703c734ef18979f8ee658aaeb96",
     "outing.gd": "974359000083c472fbbef13a3cfb802d7d66c1cffe0b8529a3746e139d702442",
@@ -56,7 +58,7 @@
     "pins.gd.uid": "de9bd3a47bedb5fa3abd474bf1e65ccd6801bc4c7439cdb57b0be6625a9190a5",
     "pip.gd": "0f344164136916277ebcead6a74b46d160b7cba70f906230c6b2bede4c16cd9b",
     "pip.gd.uid": "0dbf6d734118b4c41a82de764511479d7a2ab92762f18b1a98c0094d7c69ff09",
-    "play_session.gd": "07c7eece1112482d0890eb92a0353331d76787667a6a9db72749af0170a49ad6",
+    "play_session.gd": "c3b94099245f6445c42859a3921e6c6a8d5d8fb8e5ec036af350e01458bbeca3",
     "play_session.gd.uid": "6a4fb94b65297394a53c0be4e87f6334756c5d4477b039d7d1e8d6d981e3b293",
     "playthings.gd": "803f1e246da06c6a8d4bd373ccb75b2986e53a9e18e71330a5a9b9722febcddc",
     "playthings.gd.uid": "f66ebd139daa8a1cd661570d99fb271c9aab5af2aa146443c983b61f007e3123",
@@ -68,7 +70,7 @@
     "profiles.gd.uid": "ed7974010d96412faa9059d4c72623668648bc313498a33cceb99a5a2797e414",
     "progress.gd": "bbfa2423f0b00ce6419ec42a6ba0e9baa13e37c3802a2e0b31affea36647abc7",
     "progress.gd.uid": "74cceb21ee61b5c025e7ca477894e52100692b3b6a3f1d60674286e7968450b7",
-    "project.godot": "e7877cdbb20ba07adb3698d170316c39286280fc0fb0f17d1e1face81d9a9edf",
+    "project.godot": "1e80547d3b1039e0b6f7d3eb4ad444a72a9aadbeaa764fbb60dee2179c90fe89",
     "props.gd": "27ead29eca251d97318f2ce15f50ce2c690dd4026a51c0b340c1b66189b6d1fd",
     "props.gd.uid": "f214762728a51e8ea3a62ac4f8c3e699587b6c5ab333638a013499d9b72078ce",
     "questions.gd": "6eccd9f1d447d0ce7602a006007e04c4922ab972e946588ccdecd2c5f2afd187",
@@ -101,7 +103,7 @@
     "story_trail.gd.uid": "5bdfe13f9647f2a4e961ab994abc12b843a1c726210fc88a6f4067990b2c0f82",
     "sunlight.gd": "45ad184b36c8608b652a29c514ca20bf9f43a0a85da51cc1907f75dbd47a0d23",
     "sunlight.gd.uid": "bddde82b371b98e48a7ec4f0444f7fb0551ed5769810427407bb55cd2dc66a35",
-    "ui.gd": "ce8c8a3c7b21030d992ffb4a5f00dec7710534be13b7fe79ee873f99afc29a27",
+    "ui.gd": "442ed7a415a710ecada554717e404dbd2b2e9889705b00cadf65a8d330459d1a",
     "ui.gd.uid": "ba955727f4ffd8274ea11cdbaa24ba2b2cfd4369621fe28cfa05e8079ea53d0d"
   },
   "images": {
@@ -110,8 +112,8 @@
     "Guide-Xbox.png": "cde6393bf7692ef85330cd09305727dceda94cfaa77a917c2b5917451cdd0d0b"
   },
   "guides": {
-    "How to play.txt": "77de82b980984761dcc806ee35e00e0509b8f9232eced13601a004350783289f",
-    "Parents and updates.txt": "3409709fc385b1ce8441c9268e1b935cb8f68e303b6fe94b5045eccac0b2206c"
+    "How to play.txt": "6051ef2894e319a06a0d6c274930a8008616ded3bd9b6bedb15ef1dc463189b1",
+    "Parents and updates.txt": "2e8e843867fd8d25eeb9d585d7921827c1789ed8ebbabccd9545619eb0c2eb79"
   },
   "gameplay": {
     "bridge.png": "bca347ae522885c68ef17963217de7ed3095945e971fa8332fb91e21c037ff3d",

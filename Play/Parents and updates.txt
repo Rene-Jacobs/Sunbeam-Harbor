@@ -1,8 +1,11 @@
-Sunbeam Harbor • Windows 0.2.0B.1D.1  •  Private review
+Sunbeam Harbor • Windows 0.2.0B  •  0.2.0-alpha.8
 Pre-release • Active Development
 
 GET STARTED
-Extract the entire ZIP into a new folder. Open Play and start SunbeamHarbor.exe.
+Use Setup to install for your Windows account. Start Sunbeam Harbor from Start.
+For portable play extract the entire ZIP and open Play/SunbeamHarbor.exe.
+The installer and portable game share the same local player records. Export a
+backup before updating. Uninstalling leaves local saves and settings in place.
 Keep Windows protections enabled. This unsigned development build is offline.
 Before handing over the game, open Parents and set a four-digit PIN twice.
 The first person to do this controls the dashboard. There is no default PIN.
@@ -41,7 +44,8 @@ There are five in-game reading levels. They have no grade equivalents.
 New players start at 1. Change levels or turn off automatic adjustment.
 Changes apply to new activities. Each saved story keeps its current clue.
 Hints and passage audio can be turned off separately. Instructions use
-the bundled narrator. All speech is recorded and plays offline.
+the bundled narrator. Narration is prerecorded AI-generated speech from
+Piper Kristin Medium. It plays offline.
 
 The Accuracy page separates unaided first responses from first responses
 after help. Each rate uses only first responses of that kind. Eventually

@@ -28,6 +28,10 @@ foreach($n in 'How to play.txt','Parents and updates.txt'){
 & $engine --headless --path $project --import
 if($LASTEXITCODE){throw 'Staging import failed'}
 Invoke-PrivacyCheck source $project
+$env:SUNBEAM_ICON_DIR=$localTools
+& $engine --headless --path $project --script "$PSScriptRoot/harbor_icon.gd"
+if($LASTEXITCODE -or !(Test-Path "$localTools/Harbor.ico")){throw 'Icon generation failed'}
+Copy-Item -LiteralPath "$localTools/Harbor.ico","$localTools/Harbor.png" -Destination $output
 & $engine --headless --path $project --script ../tools/credits.gd
 if($LASTEXITCODE){throw 'Credits failed'}
 $out=Join-Path $play 'SunbeamHarbor.exe'

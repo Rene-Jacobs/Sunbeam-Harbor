@@ -12,7 +12,7 @@ $project=Get-Content -Raw -LiteralPath (Join-Path $root 'game/project.godot')
 if($project -notmatch 'config/version="(\d+\.\d+\.\d+(?:-[a-z0-9.]+)?)"'){throw 'Missing game version'}
 $version=$Matches[1]
 # 0.2.0B uses numeric Windows resources. Compare both fields exactly.
-$windowsVersion=if($version -ceq '0.2.0-alpha.7'){'0.2.0.7'}else{"$version.0"}
+$windowsVersion=if($version -ceq '0.2.0-alpha.8'){'0.2.0.8'}else{"$version.0"}
 
 $zip=Join-Path $output "Sunbeam-Harbor-v$version-Windows.zip"
 & python -B "$PSScriptRoot/verify.py" zip $zip
@@ -55,7 +55,7 @@ function Invoke-ExplorerLaunch([string]$dir,[string]$log,[bool]$controls){
     if($proc.ExitCode -or ($out | Select-String 'SCRIPT ERROR|^ERROR:|^WARNING:')){throw "Standalone error in $dir/$log"}
     if($controls){
       $report=Get-Content -Raw -LiteralPath (Join-Path $dir 'launch-test/checks.json') | ConvertFrom-Json
-      if(-not ($report.controls -and $report.pad -and $report.speech -and $report.heard -and $report.voice -and $report.mode -eq 'play')){throw 'Control or recorded speech check failed'}
+      if(-not ($report.title -and $report.title_ms -gt 0 -and $report.pid -eq $proc.Id -and $report.version -eq $version -and $report.controls -and $report.pad -and $report.speech -and $report.heard -and $report.voice -and $report.mode -eq 'play')){throw 'Control or recorded speech check failed'}
       Write-Output "Keyboard, mouse, simulated gamepad and speech confirmed. Hear text = $($report.heard)"
     }
 }

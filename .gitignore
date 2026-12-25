@@ -133,3 +133,4 @@ id_ed25519*
 !/game/speech.json
 !/tools/pronunciation.json
 !/tools/phrases.json
+!/docs/images/*.webp

@@ -1,6 +1,6 @@
 # Sunbeam Harbor maintenance
 
-Maintain one offline educational game for Windows x64. Start with [README](README.md), [architecture](docs/architecture.md), [Windows setup](docs/windows.md) and [testing](docs/testing.md). The current baseline is 0.1.0, pre-release.
+Maintain one offline educational game for Windows x64. Start with [README](README.md), [architecture](docs/architecture.md), [Windows setup](docs/windows.md) and [testing](docs/testing.md). The current baseline is 0.2.0B, prerelease 0.2.0-alpha.8.
 
 Use `Sunbeam-Harbor` for the repository, `Sunbeam Harbor` on screen and `SunbeamHarbor.exe` in Windows packages. The initial story is The Lighthouse That Hiccupped. Keep generated work under the external `Sunbeam-Harbor-Local` tree. Use the `SUNBEAM_LOCAL`, `SUNBEAM_TOOLCHAIN`, `SUNBEAM_OUTPUT` and `SUNBEAM_SHOTS` overrides in [setup](docs/windows.md) and [testing](docs/testing.md) when needed.
 

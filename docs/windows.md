@@ -49,9 +49,9 @@ python -B tools/test_gate_privacy.py "$output/Play"
 Get-FileHash "$output/*.zip"
 ```
 
-Stop on any error. Use a fresh output folder on every build. The default is `Sunbeam-Harbor-Local/Builds/0.2.0B.1D.1/Windows`. The release test needs the successful suite fixtures from the same local directory. Keep the generated Play folder together. `Playtest.cmd` beside it starts a new isolated temporary copy each time. It leaves that copy in the Windows temporary folder. Use synthetic data only.
+Stop on any error. Use a fresh output folder on every build. The default is `Sunbeam-Harbor-Local/Builds/0.2.0B/Windows`. The release test needs the successful suite fixtures from the same local directory. Keep the generated Play folder together. `Playtest.cmd` beside it starts a new isolated temporary copy each time. It leaves that copy in the Windows temporary folder. Use synthetic data only.
 
-The build stages the approved game files into a fresh Temporary folder. It generates engine notices and an offline controller guide, embeds the PCK, checks the archive and compares the six ZIP entries with Play. `Sunbeam Harbor License.txt` is an exact copy of the [project license](../LICENSE). `Licenses.txt` contains the engine and third-party notices. The launcher stays outside `Sunbeam-Harbor-v0.2.0-alpha.7-Windows.zip`. The preset writes the product name and file description into `Play/SunbeamHarbor.exe`. The 0.2.0B.1D.1 review maps semantic version 0.2.0-alpha.7 to the four-part Windows version 0.2.0.7. Use a separate output directory to keep the prior 0.2.0A.1 build. Both executable version fields are checked. The export preset's relative template path resolves in staging. Use the script for exports.
+The build stages the approved game files into a fresh Temporary folder. It generates engine notices and an offline controller guide, embeds the PCK, checks the archive and compares the six ZIP entries with Play. `Sunbeam Harbor License.txt` is an exact copy of the [project license](../LICENSE). `Licenses.txt` contains the engine and third-party notices. The launcher stays outside `Sunbeam-Harbor-v0.2.0-alpha.8-Windows.zip`. The preset writes the product name and file description into `Play/SunbeamHarbor.exe`. The 0.2.0B prerelease maps semantic version 0.2.0-alpha.8 to the four-part Windows version 0.2.0.8. Use a separate output directory to keep the prior 0.2.0A.1 build. Both executable version fields are checked. The export preset's relative template path resolves in staging. Use the script for exports.
 
 ## Updating the reviewed inputs
 
@@ -64,3 +64,18 @@ python -B -c "import pathlib,hashlib,sys; p=pathlib.Path(sys.argv[1]); d=p.read_
 New runtime files also require review of the expected PCK layout in `verify.py`. To refresh the controller pages, run the graphical controls suite in [testing](testing.md), inspect its three guide PNGs, then copy only the approved layouts into `media/controls` under their existing names. Review both the HTML template and generated guide. Never approve a directory just to satisfy a failing check.
 
 The review launcher offers to retain completed HTML and JSON pairs after closing. Choose Y to copy them to a new Reports subdirectory next to the launcher. N leaves the original trial in temporary storage. Use `--smoke` for a short noninteractive test.
+
+## Build and deploy the desktop app
+
+For player instructions see [installation and updates](install.md). Use the [official NSIS distribution](https://nsis.sourceforge.io/Download) with zlib compression. The reviewed NSIS 3.13 ZIP has SHA-256 `ba63dffc4410ee89193e1cb5a41989991bd77c61068da17e3156d136b7b0b3d8`. Keep its complete extracted folder outside the source tree. Set SUNBEAM_NSIS to the absolute path of makensis.exe or put it on PATH.
+
+After the export, package rejection tests and Windows checks above have passed, run the following from the repository root.
+
+```powershell
+./tools/installer.ps1
+./tools/install.ps1
+```
+
+The second command is for an approved local installation. It verifies the generated digest, opens Setup and checks that the installed executable matches the approved export. Close the wizard with its launch option clear when using the script. The optional -Silent switch selects the registered folder and existing shortcut preference on updates. Setup uses a stable per-user identity. Keep its uninstall registry identifier and executable name stable. Increment the numeric prerelease component for an update. Build into a fresh output folder and keep the prior verified packages for recovery. Test an upgrade using disposable Windows data and an isolated registration before distributing a new build.
+
+Only distribute the versioned installer, portable ZIP and SHA256SUMS.txt. The six ZIP entries are the installer payload. Leave Playtest.cmd, QA data and generated icon intermediates in the build workspace.

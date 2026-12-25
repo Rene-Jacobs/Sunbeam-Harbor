@@ -71,6 +71,9 @@ var replacing:=false
 var pad=preload("res://input_router.gd").new()
 
 func _ready():
+	if DisplayServer.get_name()=="Windows":
+		var icon=preload("res://harbor_icon.gd").image(64)
+		if icon:DisplayServer.set_icon(icon)
 	if OS.get_cmdline_user_args().has("--check-launch"):
 		testing_path=OS.get_executable_path().get_base_dir().path_join("launch-test/")
 	profiles=preload("res://profiles.gd").new(testing_path if testing_path else "user://",selected_profile)
@@ -86,7 +89,9 @@ func _ready():
 		add_child(node)
 		node.setup(self)
 	add_child(speech)
+	var voice_start=Time.get_ticks_usec()
 	speech.setup(self)
+	var voice_ms=(Time.get_ticks_usec()-voice_start)*.001
 	voice="Kristin" if speech.index else ""
 	sync_world()
 	toys.rebuild(d.blocks)
@@ -97,7 +102,7 @@ func _ready():
 	player.position=START
 	show_mode("title")
 	if OS.get_cmdline_user_args().has("--check-launch") and OS.get_cmdline_user_args().has("--check-controls"):
-		_check_controls.call_deferred()
+		_check_controls.call_deferred(voice_ms)
 
 # A replacement scene clears every transient reference, from room undo and
 # pet animations to current questions and PIN state. Only the session selects
@@ -143,7 +148,10 @@ func _replace_profile(message:String):
 
 # Opt-in packaged smoke check. Inputs are delivered only to this game viewport
 # and the test flag above confines even a release executable to launch-test/.
-func _check_controls():
+func _check_controls(voice_ms:float):
+	await RenderingServer.frame_post_draw
+	var title_ms=Time.get_ticks_msec()
+	var at_title=mode=="title"
 	await get_tree().create_timer(.4).timeout
 	var passed=true
 	var modes=["play","atlas","play","missions","play","pause","play"]
@@ -181,7 +189,7 @@ func _check_controls():
 			get_viewport().push_input(button,true)
 		pad_ok=pad_ok and pad.controller and mode==step[1]
 	var report=FileAccess.open(testing_path+"checks.json",FileAccess.WRITE)
-	report.store_string(JSON.stringify({"controls":passed,"pad":pad_ok,"speech":speaking,"heard":heard,"voice":voice,"mode":mode}))
+	report.store_string(JSON.stringify({"title":at_title,"title_ms":title_ms,"audio_ms":voice_ms,"pid":OS.get_process_id(),"version":ProjectSettings.get_setting("application/config/version"),"controls":passed,"pad":pad_ok,"speech":speaking,"heard":heard,"voice":voice,"mode":mode}))
 	report.close()
 	get_tree().quit()
 
