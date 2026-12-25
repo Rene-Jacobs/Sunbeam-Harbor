@@ -4,7 +4,7 @@ $root=Split-Path -Parent $PSScriptRoot
 $game=Join-Path $root game
 $base=if($env:SUNBEAM_LOCAL){$env:SUNBEAM_LOCAL}else{Join-Path (Split-Path -Parent $root) 'Sunbeam-Harbor-Local'}
 $toolchain=if($env:SUNBEAM_TOOLCHAIN){$env:SUNBEAM_TOOLCHAIN}else{Join-Path $base 'Toolchain/Godot-4.8'}
-$output=if($env:SUNBEAM_OUTPUT){$env:SUNBEAM_OUTPUT}else{Join-Path $base 'Builds/0.2.0A.1'}
+$output=if($env:SUNBEAM_OUTPUT){$env:SUNBEAM_OUTPUT}else{Join-Path $base 'Builds/0.2.0B.1D.1/Windows'}
 foreach($p in $base,$output,$toolchain){
     if(![IO.Path]::IsPathFullyQualified($p) -or ([IO.Path]::GetFullPath($p).TrimEnd('\')+'\').StartsWith($root+'\',[StringComparison]::OrdinalIgnoreCase)){throw 'Choose absolute tool and build folders outside the checkout.'}
 }

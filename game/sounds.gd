@@ -2,6 +2,8 @@ extends Node
 
 # A small original marimba score, cue notes and cartoon quacks generated locally.
 var music_gain:=1.0
+var duck:=1.
+var music_nodes:Array=[]
 var fx_gain:=1.0
 var notes := {}
 const RATE := 22050
@@ -33,11 +35,16 @@ var beat:=0
 var clock:=0.0
 func play(note:int, time:=.35, reed:=false, volume:=-9.0, bg:=false):
 	if (bg and not music) or (not bg and not fx): return
-	var gain=music_gain if bg else fx_gain
+	var gain=music_gain if bg else fx_gain*lerpf(.55,1.,duck)
 	if gain<=0: return
 	var a:=AudioStreamPlayer.new()
 	a.stream=sound(note,time,reed)
 	a.volume_db=volume+linear_to_db(gain)
+	if bg:
+		music_nodes.append(a)
+		a.set_meta("base",a.volume_db)
+		a.volume_db+=linear_to_db(duck)
+		a.finished.connect(func():music_nodes.erase(a))
 	add_child(a)
 	a.finished.connect(a.queue_free)
 	a.play()
@@ -50,6 +57,7 @@ func quack():
 	play(63,.23,true)
 
 func _process(delta):
+	for a in music_nodes:a.volume_db=a.get_meta("base")+linear_to_db(duck)
 	if not music: return
 	clock-=delta
 	if clock>0: return

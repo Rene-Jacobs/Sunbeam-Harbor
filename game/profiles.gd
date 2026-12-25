@@ -11,7 +11,7 @@ const FILES = ["island1.json","island2.json","learning.jsonl"]
 const MAX_BYTES = 64 * 1024 * 1024
 const PREFS = ["settings","speed","quality","music","fx","voice","voice_volume","fx_volume","music_volume"]
 const REASONS = {
-	"adventure":"adventure-reset", "math":"math-reset", "entire":"profile-reset",
+	"reading":"reading-reset","adventure":"adventure-reset", "math":"math-reset", "entire":"profile-reset",
 	"copy":"copy", "import":"import", "restore":"restore"
 }
 var root: String
@@ -339,9 +339,17 @@ func _reset(op:String, old:Dictionary) -> Dictionary:
 	var previous=old.data
 	for key in PREFS: fresh[key]=previous[key]
 	for skill in fresh.skills: fresh.skills[skill]=Learning._new_skill(fresh.settings.start)
+	for key in ["hints","auto","aloud","level"]:fresh.reading[key]=previous.reading[key]
+	for key in ["highlight","slow"]:
+		if previous.reading.has(key):fresh.reading[key]=previous.reading[key]
+	if op=="reading":
+		previous.reading=fresh.reading
+		if previous.route=="read":previous.route="free"
+		return {"data":previous,"history":old.history}
 	if op=="entire": return {"data":fresh,"history":""}
 	if op=="adventure":
 		fresh.explorer=previous.explorer.duplicate(true)
+		fresh.reading=previous.reading.duplicate(true)
 		for key in ["skills","practice","daily","schedule","serial","tries","hinted"]:
 			fresh[key]=previous[key]
 		# Preserve unfinished optional missions. A new story starts at its first gear.
@@ -427,7 +435,7 @@ func perform(op:String, path:String, current) -> bool:
 			error=""
 			if not _raw_backup(target): return false
 		elif not _store(target,REASONS[op],before): return false
-		if op in ["adventure","math","entire"]: incoming=_reset(op,before)
+		if op in ["adventure","math","entire","reading"]: incoming=_reset(op,before)
 	var next=state.duplicate()
 	next[target]=_stage(target,incoming.data,incoming.history)
 	return not next[target].is_empty() and _commit(next)

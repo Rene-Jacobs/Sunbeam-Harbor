@@ -13,6 +13,7 @@ var steer:=Vector2.ZERO
 var ride:=-1.0
 var aim_height:=1.24
 var lean:=0.0
+var turn_rate:=0.
 var once:=false
 var pad
 
@@ -74,8 +75,11 @@ func walk(dt):
 		if pad.running:speed=7.25*minf(1.,amount*1.6)
 	if position.z< -3 and position.z> -16.3 and absf(position.x)<3.1:
 		speed=3.75*minf(v.length()*1.32,1.) if analog else 3.75
-	velocity.x=move_toward(velocity.x,dir.x*speed,dt*38)
-	velocity.z=move_toward(velocity.z,dir.z*speed,dt*38)
+	var accel=48. if not v else 38.
+	if v and is_on_floor() and absf(angle_difference(model.rotation.y,atan2(-dir.x,-dir.z)))>1.4:
+		speed*=.73
+	velocity.x=move_toward(velocity.x,dir.x*speed,dt*accel)
+	velocity.z=move_toward(velocity.z,dir.z*speed,dt*accel)
 	velocity.y-=dt*23
 	grace=.13 if is_on_floor() else maxf(0,grace-dt)
 	if jump and grace>0:
@@ -84,11 +88,21 @@ func walk(dt):
 	jump=false
 	move_and_slide()
 	var before=model.rotation.y
-	if v.length()>.05:
-		model.rotation.y=lerp_angle(model.rotation.y,atan2(-dir.x,-dir.z),1-exp(-dt*16.0))
-	model.turning=lerpf(model.turning,clampf(angle_difference(before,model.rotation.y)*6.,-1.,1.),1.-exp(-dt*9.))
 	var actual=get_real_velocity()
-	model.pose(dt,Vector2(actual.x,actual.z).length(),not is_on_floor())
+	# Turn only the visible rig. The player capsule keeps its original response.
+	if v.length()>.05:
+		var angle=angle_difference(before,atan2(-dir.x,-dir.z))
+		var response=18.7 if model.kind==2 else 16.
+		var wanted=clampf(angle*response,-14.,14.)
+		turn_rate=move_toward(turn_rate,wanted,dt*(138. if model.kind==2 else 116.))
+		var amount=clampf(turn_rate*dt,-absf(angle),absf(angle))
+		if angle*amount>0.:model.rotation.y=before+amount
+	else:turn_rate=move_toward(turn_rate,0.,dt*144.)
+	model.turning=lerpf(model.turning,clampf(turn_rate*.115,-1.,1.),1.-exp(-dt*10.))
+	var local_floor=model.basis.inverse()*get_floor_normal() if is_on_floor() else Vector3.UP
+	model.slope=model.slope.lerp(Vector2(local_floor.x,local_floor.z).limit_length(.34),1.-exp(-dt*22.))
+	var travelled=Vector2(actual.x,actual.z).length()
+	model.pose(dt,travelled if travelled>.025 else 0.,not is_on_floor())
 
 func look(eye:Vector3,at:Vector3):
 	cam.position=eye

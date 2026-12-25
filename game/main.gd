@@ -1,6 +1,7 @@
 extends Node3D
 
 const Economy=preload("res://economy.gd")
+var reading=preload("res://story_trail.gd").new()
 var lineup
 var story=preload("res://story.gd").new()
 var home=preload("res://home.gd").new()
@@ -37,6 +38,14 @@ var d:Dictionary
 var mode:="title"
 var parent_menu:="title"
 var voice:=""
+var speech=preload("res://speech.gd").new()
+var session=preload("res://play_session.gd").new()
+var chatter:={}
+var response:=""
+var responding:=false
+var dialogue=preload("res://dialogue.gd").new()
+var caption:=""
+var caption_role:=""
 var line:=""
 var first_steps:=true
 var notice:=""
@@ -72,14 +81,13 @@ func _ready():
 	for obj in [lighting,harbor,props,toys,pip,player,sound,ui]: add_child(obj)
 	add_child(story)
 	story.setup(self)
-	areas={"home":home,"pets":pets,"outing":outing}
+	areas={"home":home,"pets":pets,"outing":outing,"read":reading}
 	for node in areas.values():
 		add_child(node)
 		node.setup(self)
-	if DisplayServer.get_name()!="headless":
-		var voices=DisplayServer.tts_get_voices_for_language("en")
-		for v in voices:
-			if not voice or "Zira" in v: voice=v
+	add_child(speech)
+	speech.setup(self)
+	voice="Kristin" if speech.index else ""
 	sync_world()
 	toys.rebuild(d.blocks)
 	audio_settings()
@@ -108,7 +116,8 @@ func profile_action(op:String,path:String="")->bool:
 		"assign_player":"Previous save assigned to player one.",
 		"assign_testing":"Previous save assigned to Parent Testing. Player one starts fresh.",
 		"adventure":"Adventure reset for "+profiles.label()+".",
-		"math":"Learning history reset for "+profiles.label()+".",
+		"reading":"Reading reset for "+profiles.label()+".",
+		"math":"Math history reset for "+profiles.label()+".",
 		"entire":"Profile reset for "+profiles.label()+".",
 		"import":"Save imported for "+profiles.label()+".",
 		"restore":"Backup restored for "+profiles.label()+"."
@@ -147,6 +156,7 @@ func _check_controls():
 			get_viewport().push_input(e,true)
 		await get_tree().process_frame
 		passed=passed and mode==modes[i]
+	passed=passed and speech.played==0
 	# Press the same on-screen Hear control used with a mouse.
 	for state in [true,false]:
 		var click=InputEventMouseButton.new()
@@ -156,7 +166,7 @@ func _check_controls():
 		get_viewport().push_input(click,true)
 	await get_tree().create_timer(.55).timeout
 	var heard=last_speech
-	var speaking=DisplayServer.tts_is_speaking()
+	var speaking=speech.busy()
 	# The extracted-build check only runs in the isolated launch-test folder.
 	# Exercise the exported InputMap through the same viewport as live input.
 	var pad_ok=true
@@ -189,6 +199,9 @@ func module_for(id:String):
 	return null
 
 func guide(key:String):
+	if route=="read" and key!="read" and reading.active():
+		session.leave()
+		reading.R._event(reading.r,reading.k,"exit")
 	if on_bridge() and key!="story":
 		# Park on the town side without spending an attempt or a checkpoint.
 		player.position=Vector3(0,.04,-1.27)
@@ -203,7 +216,6 @@ func guide(key:String):
 		if on_bridge(): player.yaw=0
 		follow_cam(1.)
 	save()
-	repeat_text()
 
 func title_view():
 	player.position=Vector3(.77,.02,12.5)
@@ -235,18 +247,57 @@ func save():
 		if p.y>2.7 or on_plot(p): p=respawn
 		d.position=[p.x,maxf(.02,p.y),p.z]
 	record.save()
+	if record.failed:session.event("save_error")
 
 func audio_settings():
 	sound.music=d.music and not muted
 	sound.fx=d.fx and not muted
 	sound.music_gain=d.music_volume*.01
 	sound.fx_gain=d.fx_volume*.01
-	if voice!="" and not d.settings.voice: DisplayServer.tts_stop()
+	if not d.settings.voice or d.voice_volume==0:speech.cancel()
 
-func say(text:String,_force:=false):
+# Only explicit controls can request a recording.
+func say(text:String,requested:bool,start:=0,end:=-1)->bool:
+	if not requested:return false
 	last_speech=text
-	if not muted and voice!="" and d.settings.voice and d.voice_volume>0:
-		DisplayServer.tts_speak(text,voice,d.voice_volume,1.05,.94,0,true)
+	if muted:return false
+	if not d.settings.voice or d.voice_volume<=0:
+		announce("Narration is off.",2.)
+		return false
+	if speech.request(text,start,end):return true
+	if mode.begins_with("read_"):
+		reading.message="Audio unavailable. You can still read this page."
+		reading.stop_reading()
+		ui.render(self)
+	else:announce("Audio unavailable. You can still read along.",3.)
+	return false
+
+func gesture_for(who:String):
+	var actor=pip if who=="Pip" else player.model
+	actor.explain()
+	actor.react({"Figby":"thinking","Slyder":"delighted","Bloomie":"curious","Pip":"surprised"}.get(who,"encouraging"))
+	if who in ["Ripple","Pip"] and actor.gesture<0:actor.signature()
+
+func remark(who:String,text:String,force:=false):
+	if not force and (elapsed<chatter.get(text,-1.) or (speech.busy() and not speech.fading)):return
+	chatter[text]=elapsed+42.
+	caption=text
+	caption_role=who
+	gesture_for(who)
+	if mode=="play":announce(who+"  •  "+text,4.)
+
+func explorer_name()->String:
+	return d.explorer.id.capitalize()
+
+func celebrate_story(k:int):
+	var who=explorer_name()
+	if k==3:
+		var line="Ah! There it is! Right where I left it. Probably."
+		if line in dialogue.recent:line=dialogue.pick("Pip","solved")
+		else:dialogue.recent.push_front(line)
+		remark("Pip",line,true)
+	elif dialogue.enabled(self):
+		remark(who,dialogue.pick(who,"win"+str(k)),true)
 
 func mark_goal():
 	if record.learn.celebrate:
@@ -254,11 +305,10 @@ func mark_goal():
 		sound.play(88,.65)
 		ui.celebrate()
 
-func announce(s:String,secs:=2.8,speak:=true):
+func announce(s:String,secs:=2.8):
 	notice=s
 	notice_time=secs
 	ui.set_toast(s)
-	if speak: say(s)
 
 func sync_world():
 	story.sync()
@@ -313,7 +363,13 @@ func show_mode(next:String):
 		lineup.queue_free()
 		lineup=null
 	if next in ["help","settings","parents"]: parent_menu=mode
-	if mode!=next and not muted and voice!="": DisplayServer.tts_stop()
+	if mode!=next:
+		speech.cancel()
+		caption=""
+		caption_role=""
+		response=""
+		responding=false
+	if mode!=next and mode.begins_with("read_"):reading.stop_reading()
 	mode=next
 	if next!="talk": offer=false
 	notice_time=0
@@ -348,8 +404,6 @@ func show_mode(next:String):
 			player.look(Vector3(2,5,-11),Vector3(2,5.75,-25))
 	ui.render(self)
 	if mode=="play": refresh_hud()
-	if mode=="talk": repeat_text()
-	if mode=="atlas": say("Pick a picture. Follow the gold arrow.")
 
 func activity_camera(skill):
 	# Keep the actual harbor on screen. The task panel occupies the right half.
@@ -372,6 +426,10 @@ func activity_camera(skill):
 func talk(words:String):
 	line=words
 	show_mode("talk")
+	gesture_for("Pip")
+	if line.begins_with("HIC!"):
+		response={"Rudder":"Come on! Let's see what's over there!","Bloomie":"Look! They go behind the flowers!","Figby":"Let's take another look at that clue.","Ripple":"Wait! There's something shiny by the water!","Slyder":"Race you there!"}[explorer_name()]
+		ui.render(self)
 
 func gap(a,b):
 	return Vector2(a.x-b.x,a.z-b.z).length()
@@ -382,6 +440,7 @@ func goal():
 	if inside and route not in ["free","home","story"]:
 		return ["Leave by the front door",Vector3(-12,0,13.6)]
 	match route:
+		"read":return reading.target()
 		"free": return ["Explore Sunbeam Harbor",START]
 		"home","shop": return home.target(route)
 		"pets","hunt": return pets.target(route)
@@ -414,14 +473,18 @@ func story_goal():
 
 func goal_pos(): return goal()[1]
 
-func repeat_text(force:=false):
-	if mode=="talk": say(line,force)
-	elif mode=="activity": quiz.repeat(force)
+func repeat_text(requested:bool):
+	if not requested:return
+	if mode=="talk":
+		say(response if responding else line,true)
+	elif mode=="activity":quiz.repeat(true)
 	elif mode=="play":
-		if on_bridge() and bridge_question: say(bridge_question.spoken,force)
-		elif notice_time>0: say(notice,force)
-		elif route=="free": say("Follow the paw prints. Or open your map!",force)
-		else: say(goal()[0],force)
+		if on_bridge() and bridge_question:
+			if say(bridge_question.spoken,true):session.event("math_narration")
+		elif notice_time>0 and caption and notice.ends_with(caption):say(caption,true)
+		elif notice_time>0 and not notice.begins_with("Audio unavailable") and not notice.begins_with("Narration is off"):say(notice,true)
+		elif route=="free":say("Follow the paw prints. Or open your map!",true)
+		else:say(goal()[0],true)
 
 func interaction_distance(point:Vector3):
 	var delta=point-player.position
@@ -432,6 +495,9 @@ func interaction_distance(point:Vector3):
 func near_action():
 	var p=player.position
 	var best=["","",INF]
+	if reading.active():
+		var story_action=reading.near(p)
+		if story_action and story_action[0].begins_with("read_place"):return story_action
 	if gap(p,LAMP)<1.23 and d.lit and not d.lamp: return ["lamp","Place my lamp",0.,LAMP]
 	for area in areas.values():
 		var entry=area.near(p)
@@ -441,7 +507,10 @@ func near_action():
 		if dist<item[3]:
 			var score=interaction_distance(item[2])
 			if score<best[2]: best=[item[0],item[1],score,item[2]]
-	if best[0]!="": return best
+	if best[0]!="":
+		if reading.active() and best[0].begins_with("outing_"):
+			best[1]="Optional • "+best[1]
+		return best
 	if absf(p.x+12)<4.65 and absf(p.z-18)<4.42: return ["yard","Build with blocks",0.,Toys.YARD]
 	if d.pets.get("kind","") and is_instance_valid(pets.friend) and pets.friend.visible and gap(p,pets.friend.position)<2.35:
 		return ["pets_open","Play with "+d.pets.name,0.,pets.friend.position]
@@ -465,13 +534,15 @@ func refresh_hud():
 	ui.wallet.text=str(d.coins)
 	ui.deco.visible=inside and player.ride<0
 	ui.pet_button.visible=d.pets.get("kind","")!="" and not on_bridge() and player.ride<0
-	ui.face_button.text="Pets" if route=="free" and not on_bridge() else "Face clue"
+	ui.face_button.text="Journal" if route=="read" and not on_bridge() else "Pets" if route=="free" and not on_bridge() else "Face clue"
 	var closest=near_action()
 	nearby=closest[0]
 	ui.prompt.visible=nearby!="" and player.ride<0
+	if reading.active() and nearby.begins_with("read_place") and reading.job.step in [0,3]:
+		ui.hint.text=reading.C.TITLES[reading.k]
 	ui.prompt.text=(pad.text("x") if pad.controller else "E")+"     "+closest[1]
 	ui.target_pin.hide()
-	if ui.prompt.visible and closest.size()>3 and not on_bridge():
+	if ui.prompt.visible and closest.size()>3 and not on_bridge() and not (reading.active() and nearby.begins_with("outing_")):
 		var aim=closest[3]+Vector3.UP*(1.13 if nearby=="pets_open" or nearby.begins_with("home_use") else 1.96)
 		if not player.cam.is_position_behind(aim):
 			var spot=player.cam.unproject_position(aim)
@@ -499,6 +570,10 @@ func refresh_hud():
 	if ui.target_pin.visible and ui.arrow.position.distance_to(ui.target_pin.position)<90:ui.arrow.hide()
 	if record.failed or record.learn.log_failed: ui.hint.text="Could not save here"
 
+func pip_reply(_event:String):
+	pip.signature()
+	pip.react("delighted")
+
 func reward(key:String,s:String):
 	player.model.react("delighted")
 	record.star(key)
@@ -515,6 +590,7 @@ func collect():
 			player.model.react("use",.26)
 			d.found.append(i)
 			reward("gear"+str(i),"Sun gear!   %d of 2"%d.found.size())
+			if d.found.size()==2:pip_reply("gear")
 	for i in 3:
 		if i not in d.ducks and gap(pos,Toys.DUCKS[i])<1.58:
 			player.model.react("happy",1.)
@@ -576,6 +652,7 @@ func interact():
 				record.star("fit3")
 				story.burst("press",Toys.MOTOR)
 				reward("fit4","You fixed the press! The light is on.")
+				pip_reply("repair")
 			else:
 				route="story"
 				quiz.open("gear","gear")
@@ -632,8 +709,9 @@ func interact():
 						save()
 						sound.quack()
 						show_mode("finish")
-						say("The light is on! A giant duck in the sky! Take your lamp home.")
+						pip_reply("lighthouse")
 		"slide":
+			if explorer_name()=="Slyder" and dialogue.enabled(self) and not speech.busy():remark("Slyder","Race you there!")
 			player.ride=0
 			player.velocity=Vector3.ZERO
 			sound.quack()
@@ -647,7 +725,7 @@ func interact():
 		"yard":
 			if on_plot(player.position): player.position=Vector3(-12,.1,22.12)
 			show_mode("build")
-		_: repeat_text()
+		_: pass
 
 func advance(slot):
 	# Save the solved step independently. Leaving the machine or the tower
@@ -689,8 +767,7 @@ func confirm_path():
 		respawn=checkpoint()
 		save()
 		show_mode("play")
-		if d.rows<3: repeat_text()
-		announce("Bridge complete!" if d.rows==3 else "That lights it up!",1.5,false)
+		announce("Bridge complete!" if d.rows==3 else "That lights it up!",1.5)
 	else:
 		retry=.76
 		old_pos=player.position
@@ -725,6 +802,11 @@ func edit_plot(put:bool):
 
 func action(id:String):
 	if replacing: return
+	if id in ["voice_hold","voice_stop","voice_replay"] and speech.busy():
+		if id=="voice_stop":speech.cancel()
+		elif id=="voice_hold" and speech.playing:speech.stream_paused=not speech.stream_paused
+		elif id=="voice_replay":say(speech.last_key,true)
+		return
 	if id=="pad_resume": pad.resume();return
 	if id=="pad_buy" or id=="pad_cancel":pad.close_buy(id=="pad_buy");return
 	if id.begins_with("ctl_"):
@@ -736,6 +818,9 @@ func action(id:String):
 	if profiles.state.is_empty() and id=="parents": return
 	if mode=="title" and id!="parents": profile_notice=""
 	if player.ride>=0 and id not in ["parents","pause","close","title","home","settings","help","back","voice","fx","music","window","quality","speed","bag","atlas"]: return
+	if id=="read_open" and mode in ["bag","pause"] and player.ride<0:
+		reading.journal()
+		return
 	if mode=="explorers":
 		lineup.action(self,id)
 		return
@@ -798,8 +883,8 @@ func action(id:String):
 				follow_cam(1.)
 				sound.quack()
 				announce("Follow the paw prints, or visit your cottage!",4)
-			elif on_bridge(): repeat_text()
-			elif route!="free": player.face(goal_pos())
+			elif on_bridge(): player.yaw=0
+			elif route!="free" and gap(player.position,goal_pos())>.01: player.face(goal_pos())
 		"settings","help","bag","atlas": show_mode(id)
 		"pause": save(); show_mode("pause")
 		"title":
@@ -821,6 +906,9 @@ func action(id:String):
 			show_mode(parent_menu)
 		"close","face":
 			if mode=="title": return
+			if id=="face" and route=="read" and not on_bridge():
+				reading.journal()
+				return
 			if id=="face" and route=="free" and not on_bridge():
 				guide("pets")
 				return
@@ -840,7 +928,13 @@ func action(id:String):
 			sync_world()
 			record.save()
 			ui.render(self)
-		"map_hear": say("Pick a picture. Follow the gold arrow.")
+		"talk_reply":
+			if mode=="talk" and response:
+				speech.cancel()
+				responding=not responding
+				gesture_for(explorer_name() if responding else "Pip")
+				ui.render(self)
+		"map_hear": say("Pick a picture. Follow the gold arrow.",true)
 		"tip": bridge_help()
 		"hear": repeat_text(true)
 		"use":
@@ -878,9 +972,10 @@ func _unhandled_input(event):
 				KEY_TAB: action("bag")
 				KEY_M: action("atlas")
 				KEY_P: action("missions")
+				KEY_J: action("read_open")
 				KEY_H: action("tip" if on_bridge() else "hear")
 				KEY_F:
-					if route!="free": player.face(goal_pos())
+					if route!="free" and gap(player.position,goal_pos())>.01: player.face(goal_pos())
 				KEY_C:
 					if inside: action("home_edit")
 				KEY_B:
@@ -933,6 +1028,19 @@ func follow_cam(delta):
 	props.cutaway(inside)
 	player.follow(delta,inside,on_bridge())
 
+func _process(delta):
+	if mode=="activity":quiz.follow_speech()
+	dialogue.tick(self,delta)
+	session.tick(delta,reading.active() and mode=="play" or mode in ["read_note","read_kites"])
+	var pair=mode in ["talk","read_note","read_reward"] and gap(player.position,PIP)<3.
+	var pip_leads=(not responding) if mode=="talk" else caption_role=="Pip" or (mode=="read_note" and reading.k==3)
+	pip.listening=pair and not pip_leads
+	player.model.listening=pair and pip_leads
+	if (mode=="talk" or (mode=="read_note" and reading.k==3)) and gap(player.position,PIP)<3:
+		var to_pip=PIP-player.position
+		player.model.rotation.y=lerp_angle(player.model.rotation.y,atan2(-to_pip.x,-to_pip.z),1.-exp(-delta*7.))
+		pip.rotation.y=lerp_angle(pip.rotation.y,atan2(to_pip.x,to_pip.z),1.-exp(-delta*7.))
+
 func _physics_process(delta):
 	if pad.quick_help or pad.purchase or pad.disconnected:return
 	elapsed+=delta
@@ -953,7 +1061,10 @@ func _physics_process(delta):
 	if notice_time>0:
 		notice_time-=delta
 		if notice_time<=0: ui.set_toast("")
-	player.model.carrying=mode=="play" and d.outing.get("mail",-1)>=0 and not on_bridge() and player.ride<0
+	player.model.paper=reading.carried() in [0,2,3]
+	pip.carrying=mode=="read_note" and reading.k==3 and reading.job.step==1
+	pip.paper=pip.carrying
+	player.model.carrying=(reading.carried()>=0 or (mode=="play" and d.outing.get("mail",-1)>=0)) and not on_bridge() and player.ride<0
 	if mode in ["title","talk"]:
 		player.model.pose(delta,0,false)
 		return
@@ -961,7 +1072,7 @@ func _physics_process(delta):
 	if player.ride>=0:
 		if player.sliding(delta):
 			sound.quack()
-			announce("Quack! Again?",1.5,false)
+			announce("Quack! Again?",1.5)
 		return
 	if retry>0:
 		player.model.pose(delta,0.,false)
@@ -980,7 +1091,7 @@ func _physics_process(delta):
 	if p.y<-.57:
 		player.position=respawn
 		player.velocity=Vector3.ZERO
-		announce("Splash! Back on dry land.",1.5,false)
+		announce("Splash! Back on dry land.",1.5)
 	elif player.is_on_floor() and p.y<.18 and absf(p.x)<24 and p.z>=-.9 and p.z<=26 and not on_plot(p):
 		respawn=p
 	elif player.is_on_floor() and p.z< -17 and absf(p.x)<7: respawn=p
@@ -1000,7 +1111,6 @@ func _physics_process(delta):
 			else:
 				player.yaw=0
 				player.pitch=.55
-			repeat_text()
 	refresh_hud()
 	idle_save+=delta
 	if idle_save>=12:

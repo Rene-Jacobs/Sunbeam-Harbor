@@ -55,7 +55,7 @@ func run():
 	test(not g.on_bridge() and not g.d.pending.has("bridge"),"Near press remains free play")
 	await at_start()
 	var q=g.bridge_question
-	test(q.level==3 and q.cap==20 and q.attempts==0 and q.spoken==g.last_speech,"Opening level")
+	test(q.level==3 and q.cap==20 and q.attempts==0 and not g.speech.busy() and not q.spoken.is_empty(),"Opening level")
 	var initial=q.id
 	g.action("use")
 	test(q.attempts==0,"No answer at entrance")
@@ -81,7 +81,7 @@ func run():
 	test(q.attempts==1 and g.retry>0 and not g.d.rows and g.d.daily.count==1,"Explicit wrong path")
 	await wait(68)
 	test(g.player.position.distance_to(g.checkpoint())<.24 and g.retry==0 and q.id==initial,"Quiet return with same problem")
-	g.action("hear");g.action("tip")
+	g.action("hear");g.action("tip");g.action("q_read_hint")
 	test(g.last_speech==q.hint and g.quiz.tier==1,"Strategy")
 	g.action("q_tools");g.action("q_n10");g.action("q_hide")
 	test(g.mode=="play" and g.bridge_question.id==initial,"Return to bridge")

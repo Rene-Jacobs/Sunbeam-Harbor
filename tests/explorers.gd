@@ -57,8 +57,7 @@ func run():
 		var id=R.IDS[i]
 		await choose("explorers")
 		await choose("pick/"+id)
-		await choose("intro")
-		check(R.NAMES[i] in g.last_speech and R.INTRO[i] in g.last_speech,"Spoken introduction "+id)
+		check(not g.speech.busy() and not g.pad.ids().has("intro") and g.lineup.selected==i,"Silent introduction "+id)
 		await choose("gesture")
 		await wait(119)
 		var preview=g.lineup.models[i]

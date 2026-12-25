@@ -56,7 +56,8 @@ func unpack_player(text: String, expected: String) -> Dictionary:
 	error = "The adventure or learning settings are invalid."
 	var d = bundle.get("data")
 	if d is not Dictionary or d.get("pin_hash") is not String or not d.pin_hash.is_empty(): return {}
-	# Version 1 exports before 0.2.0A omitted just this field.
+	# Version 1 transfers may predate character selection or reading.
+	if not d.has("reading"):d.reading=Prog.Reading.fresh()
 	if not d.has("explorer"): d.explorer=Prog.Roster.defaults()
 	if d.size() != validator.data.size() or not d.has_all(validator.data.keys()): return {}
 	# Reject wrong JSON types before the existing slot reader compares versions.

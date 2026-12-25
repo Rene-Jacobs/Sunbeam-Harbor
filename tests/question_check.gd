@@ -118,8 +118,18 @@ func speech():
 	if q.math.is_empty() or q.math.contains("●"):
 		check(spoken==q.text,"spoken prompt")
 		return
-	check(spoken.begins_with(q.text+" ") and spoken.ends_with("?"),"spoken question wording")
-	spoken = spoken.trim_prefix(q.text+" ").trim_suffix("?")
+	if q.text=="What number is missing?":
+		check(spoken.ends_with("?") and spoken.count("?")==1,"One arithmetic question")
+		spoken=spoken.trim_suffix("?").to_lower()
+		if q.math.begins_with("? = ") or q.math.ends_with(" = ?"):
+			check(spoken.begins_with("what is "),"Ask for the result once")
+			spoken=spoken.trim_prefix("what is ")
+			spoken="what number equals "+spoken if q.math.begins_with("? = ") else spoken+" equals what number"
+		else:
+			check(spoken.count("what number")==1,"Keep the missing operand")
+	else:
+		check(spoken.begins_with(q.text+" ") and spoken.ends_with("?"),"spoken question wording")
+		spoken = spoken.trim_prefix(q.text+" ").trim_suffix("?")
 	for pair in [["plus","+"],["minus","-"],["equals","="],["what number","?"]]:
 		spoken=spoken.replace(pair[0],pair[1])
 	check(spoken==q.math,"spoken symbol or operand mismatch")

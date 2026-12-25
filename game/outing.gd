@@ -110,10 +110,9 @@ func _ask(which:String):
 	focus=which
 	line=target(which)[0]+". Keep going or start again?"
 	g.show_mode("outing_again")
-	g.say(line)
 
 func action(id:String):
-	if id=="outing_hear": g.say(line); return
+	if id=="outing_hear": g.say(line,true); return
 	if id=="outing_cancel":
 		g.show_mode("play")
 		return
@@ -285,7 +284,7 @@ func _sync_mail():
 func _process(_dt):
 	# Follow the current physics pose, including the last turn of the frame.
 	if is_instance_valid(parcel):
-		parcel.visible=data.mail>=0 and g.mode=="play" and g.player.model.visible and not g.on_bridge() and g.player.ride<0
+		parcel.visible=data.mail>=0 and g.mode=="play" and g.reading.carried()<0 and g.player.model.visible and not g.on_bridge() and g.player.ride<0
 		if parcel.visible:
 			var rig=g.player.model
 			var chest=rig.torso.global_transform
@@ -412,7 +411,6 @@ func _trail_action(id):
 		line="Make a picture frame or a crown for home."
 		g.route="beach"
 		g.show_mode("outing_craft")
-		g.say(line)
 
 func _craft(id):
 	if data.beach!=3 or id not in ["outing_frame","outing_crown"]: return

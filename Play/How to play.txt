@@ -1,16 +1,42 @@
 Sunbeam Harbor
-The Lighthouse That Hiccupped  •  Version 0.2.0A.1  •  The Harbor Explorers
+The Lighthouse That Hiccupped  •  Version 0.2.0B.1D.1  •  Harbor Stories
 
 Double-click SunbeamHarbor.exe and choose Let’s play! Each launch starts on player one.
 Use Switch player at the title to open the other player's adventure.
 Parents can choose nicknames under Profiles & saves.
 
+STORIES ON THE ISLAND
+Open Bag > Storybook. You can also click Stories or press J while walking.
+Look for open-book signs. Stop nearby and use E or the left face button.
+Choose a story and follow the arrow. At the first stop, open your clue.
+Choose the yellow action and walk to the place you think fits. Press E or use the action
+button at a door, item or sign. More > Landmarks can point the way.
+You can always open your journal again. Take a break with More > Stories > Wander.
+
+• Mixed-Up Mail — Open a letter. Take it to a friend at the right door.
+• The Missing Picnic — Pack the food in order. Go back to the blanket.
+• The Secret Beach Message — Follow the map and dig up a chest.
+• The Harbor Story Mystery — Ask a friend, find a tool and bring it to Pip.
+• Word Kites — Choose a word to send your kite up in the wind.
+
+Instructions (H or the top button) tell you how to play. Read to me reads
+the clue in one friendly voice. Tap a word to hear it. The [ and ] keys or the
+controller bumpers move between words and say them. Open More for the
+little arrows and extra controls. Sentence plays the sentence containing that
+word. Pause, Resume, Replay and Stop control playback. Keep still stops kite motion.
+Help me gives a little more help each time. Help costs nothing. Close with
+Esc or the right face button. Open My discoveries to read saved pages.
+Press R for a page or math question. In a chat with Pip, H reads and R
+switches to a reply when one is available. During a chat, a walk, a math
+question or a reward, use F5 to replay, F6 to pause or resume, F7 to stop.
+The old mail, picnic and beach games are still on the map.
+
 CHOOSE YOUR EXPLORER
 Open Explorers at the title or from Pause. Pick Rudder, Bloomie, Slyder,
 Figby or Ripple. Everyone can go everywhere. Pip is your mechanic and guide.
 Use your mouse, arrows and Enter, or the direction pad and bottom button.
-Try Turn left or Turn right. Show me! plays a special move. Hear introduces
-your friend when speech is on. Click a color button to try its next shade.
+Try Turn left or Turn right. Show me! plays a special move. Read the message
+under your friend. Click a color button to try its next shade.
 Choose saves your look. Back or Escape cancels. Your nickname, progress,
 coins, pets and cottage stay with your player.
 
@@ -55,7 +81,7 @@ the ducks back together. Walk to a glass path and press E to choose.
 Find the handle, fit it, solve the pattern and turn the key. Bring your
 lighthouse lamp to the bedside table. Play as long as you want.
 
-Hear repeats a clue. For a number question, enter digits and choose
+Hear or Read to me reads the words on screen. For a number question, enter digits and choose
 Check or press Enter. Hint gives help. Explore lets you come back later.
 Math opens extra practice. The daily goal never locks anything.
 
@@ -75,5 +101,5 @@ and choose Back to the square. To leave, use Esc, Save & title, Exit.
 This unsigned Windows x64 game keeps two players and Parent Testing separate.
 See Parents and updates.txt for the parent menu and transfers.
 Keep Sunbeam Harbor License.txt (game terms) and Licenses.txt (third-party
-notices) with the game. Windows supplies the offline English voice.
+notices) with the game. One recorded narrator reads when you ask.
 No account needed. A parent should set a local PIN before play.

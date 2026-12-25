@@ -91,8 +91,6 @@ func action(game,id:String):
 		"gesture":
 			angle=0.
 			models[selected].signature()
-		"intro":
-			game.say(Roster.NAMES[selected]+". "+Roster.INTRO[selected],true)
 		"coat","accent":
 			var pair=draft.colors.get(draft.id,[0,0]).duplicate()
 			var index=int(id=="accent")
@@ -117,6 +115,7 @@ func action(game,id:String):
 			if not id.begins_with("pick/"): return
 			var i=Roster.IDS.find(id.get_slice("/",1))
 			if i<0: return
+			game.speech.cancel()
 			selected=i
 			draft.id=Roster.IDS[i]
 			angle=0.
@@ -145,8 +144,7 @@ func draw_menu(u):
 	var pair=draft.colors.get(draft.id,[0,0])
 	u.btn("Turn left",63,555,135,64,"turn_left",u.MINT,20)
 	u.btn("Turn right",209,555,135,64,"turn_right",u.MINT,20)
-	u.btn("Show me!",355,555,154,64,"gesture",u.BLUE,21)
-	u.btn("Hear",520,555,104,64,"intro",u.MINT,21)
+	u.btn("Show me!",355,555,269,64,"gesture",u.BLUE,21)
 	swatch(u,635,"Body" if selected==4 else "Fur","coat",Roster.FUR[selected],pair[0])
 	swatch(u,801,Roster.TRIM[selected],"accent",Roster.ACCENT[selected],pair[1])
 	u.btn("Choose "+Roster.NAMES[selected].get_slice(" ",0),967,555,250,64,"choose",u.GOLD,22)

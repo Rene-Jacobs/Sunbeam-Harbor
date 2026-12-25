@@ -1,0 +1,76 @@
+{
+  "locale": "en-us",
+  "words": {
+    "read": "ɹˈiːid",
+    "lead": "lˈiːid",
+    "wind": "wˈɪnd",
+    "live": "lˈɪv",
+    "lives": "lˈɪvz",
+    "close": "klˈoʊs",
+    "bow": "bˈaʊ",
+    "row": "ɹˈoʊ",
+    "tear": "tˈɪɹ",
+    "pip": "pˈip",
+    "skipper": "skˈɪᵻpəɹ",
+    "waiting": "wˈeɪtɪŋ",
+    "rudder": "ɹˈʌdəɹ",
+    "tidewell": "tˈaɪdwˌɛl",
+    "bloomie": "blˈuːmi",
+    "meadowbell": "mˈɛdoʊbˌɛl",
+    "slyder": "slˈaɪdəɹ",
+    "redfern": "ɹˈɛdfɜːɹn",
+    "figby": "fˈɪᵻɡbi",
+    "honeywick": "hˈʌniwˌɪᵻk",
+    "ripple": "ɹˈɪᵻpəl",
+    "seabrook": "sˈiːbɹʊk",
+    "copperbolt": "kˈɑːpəɹbˌoʊlt"
+  },
+  "letters": {
+    "a": "ˈeɪ",
+    "g": "dʒˈiː",
+    "w": "dˈʌbəljˌuː",
+    "z": "zˈiː"
+  },
+  "contexts": [
+    [
+      "read",
+      "\\b(yesterday|last night|last week|had read|already read)\\b",
+      "ɹˈɛd"
+    ],
+    [
+      "lead",
+      "\\blead (pipe|metal|weight)\\b",
+      "lˈɛd"
+    ],
+    [
+      "wind",
+      "\\bwind (up|the clock|the toy)\\b",
+      "wˈaɪnd"
+    ],
+    [
+      "close",
+      "\\bclose (the|your|this|it)\\b",
+      "klˈoʊz"
+    ],
+    [
+      "live",
+      "\\b(is live|live music|live show)\\b",
+      "lˈaɪv"
+    ],
+    [
+      "bow",
+      "\\b(ribbon|hair bow|bow and arrow|violin)\\b",
+      "bˈoʊ"
+    ],
+    [
+      "row",
+      "\\b(row over|argument|noisy row)\\b",
+      "ɹˈaʊ"
+    ],
+    [
+      "tear",
+      "\\btear (the|this|it|up)\\b",
+      "tˈɛɹ"
+    ]
+  ]
+}

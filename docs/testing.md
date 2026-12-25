@@ -2,6 +2,51 @@
 
 Use [Windows setup](windows.md). Run `./tools/run-tests.ps1` from the root. To narrow a development run, use `./tools/run-tests.ps1 -Only foundation,question_check`. A release needs all suites. The runner checks process exit, script errors and the expected completion summary. A timed exit alone cannot pass. It filters a known root certificate store message.
 
+## 0.2.0B reading review
+
+The 30-suite run includes `reading_check`, `reading_routes` and `reading_controls`. They check the [content and progression rules](reading.md), damaged records, wrong and helped decisions, actual interaction actions, interruption and resumption, duplicate completion, CSV, navigation and text layout. The route suite stages positions. The separate walk below uses continuous steering, staging job IDs and steps for access to every target.
+
+```powershell
+. ./tools/paths.ps1
+$env:SUNBEAM_SHOTS = Join-Path $base 'Screenshots/Stories'
+[void][IO.Directory]::CreateDirectory($env:SUNBEAM_SHOTS)
+./tools/engine.ps1 --headless --fixed-fps 60 --quit-after 18000 --script ../tests/reading_walk.gd
+foreach ($size in '960x540','1152x648','1280x720','1600x900') {
+    ./tools/engine.ps1 --resolution $size --fixed-fps 60 --quit-after 4200 --script ../tests/reading_controls.gd
+}
+./tools/engine.ps1 --resolution 1280x720 --fixed-fps 60 --quit-after 5200 --script ../tests/reading_profiles.gd
+./tools/engine.ps1 --resolution 1280x720 --fixed-fps 30 --quit-after 4100 --script ../tests/story_review.gd
+./tools/engine.ps1 --resolution 1280x720 --quit-after 3600 --script ../tests/reading_benchmark.gd
+```
+
+Keep the input test window focused. Check the completion line of each script. The last command needs an installed English voice, an idle GPU and no fixed frame rate. It warms each scene for 40 frames and samples 210. The 30 local snapshot saves and read-only loads exclude engine startup. Use the same test driver with a separate copy of A.1 for the shared scenes. For the sustained movement run use the extended Ripple command in the A.1 section.
+
+`story_review.gd` stages the approach to each stop and selects authored variants. The optional `movie` argument uses Godot Movie Maker at 30 FPS with live audio from the same channel as gameplay. Use at least 12,600 frames. No external voice files are used.
+
+### Observed results
+
+The clean Windows candidate passed 30 suites, all 60 additional explorer runs, five analytics rates and nine package rejection tests. Seven isolated Windows launches and the standalone review launcher passed. The three headless reading suites reported 2,691 content and record checks, 353 route checks and 8,217 controls checks. The graphical controls run passed 8,224 checks at each of four sizes. The separate Parent Testing flow passed 67 checks, including adding resources, cancel-safe backed-up reading resets, restore, export, import and ordinary-slot isolation. The continuous walk reached 20 prompts over 39 waypoints in 4,701 physics steps.
+
+The A.1 donor test loaded a synthetic profile and its portable transfer into B. All 47 previous fields and the math history matched. Both presentation sizes, three chooser sizes, dashboard, scene and controller captures passed. A focus loss during an earlier concurrent window capture required a sequential repeat. Camera assist briefly lagged a fast reversal in the first full run. It now uses the stick heading, and the unchanged recovery test passed on the clean rerun.
+
+| 1280 × 720 on GTX 1650 Ti Max-Q | A.1 mean FPS | B mean FPS | A.1 p95 ms | B p95 ms |
+| --- | ---: | ---: | ---: | ---: |
+| Square | 59.98 | 59.99 | 17.21 | 17.54 |
+| Walking | 60.02 | 59.99 | 17.35 | 17.57 |
+| Bag | 60.00 | 60.00 | 16.96 | 17.00 |
+| Harbor rotation | 59.99 | 59.94 | 17.59 | 18.78 |
+| Sustained Ripple | 60.00 | 60.00 | 17.13 | 17.30 |
+| Storybook | — | 60.00 | — | 16.81 |
+| Pip and player | — | 60.00 | — | 16.91 |
+| Native speech | — | 58.24 | — | 17.11 |
+| Witness | — | 59.99 | — | 17.06 |
+| Clue | — | 60.00 | — | 17.03 |
+| Tool search | — | 60.01 | — | 17.36 |
+| Reward | — | 60.00 | — | 16.98 |
+| Collection | — | 60.00 | — | 16.90 |
+
+Fresh A.1 save/load medians were 0.508/1.490 ms, B medians were 0.410/1.446 ms, and B after one story measured 0.596/1.523 ms. The first narration request is included in its frame sample. There were 13 speech boundary updates and speech stopped on exit. Spot listening caught Windows expanding a period after “sun” to “Sunday”. Commas fixed this in the spoken choices. Other voices can behave differently. These measurements describe a capped run on one computer. Intel UHD 630, a physical controller, human accessibility and learning effectiveness remain unverified.
+
 ## 0.2.0A.1 refinement review
 
 The full run now includes `motion_check`. It exercises all eight expressions on the six live rigs, blink recovery, idle interruptions, planted feet and flippers, jumps, stops, kit contacts and switching during a delivery. The checks use procedural targets and sampled poses. Inspect the captured movement as well, since a valid pose can still look awkward.
@@ -115,3 +160,23 @@ $env:SUNBEAM_SHOTS = Join-Path $base 'Screenshots/Session'
 Check that the capture scripts finish, review the actual viewport images and locate the controller layouts in `Testing/Engine/SunbeamHarborGame/fixtures/input`. The benchmark warms each scene for 48 frames and samples 210 rotating-camera frames at 1280 × 720. It reports mean FPS, frame time at sorted index 199 and the final draw call count. Run without fixed FPS or competing loads.
 
 Menus, button events and gamepad connections are exercised by scripts. This does not establish physical controller support on every driver, audio quality, accessibility, educational outcomes or sustained performance. Test on real hardware with human input before release.
+
+## 0.2.0B.1B additions
+
+The suite now includes a continuous four-adventure walk and a seeded speech inventory test. Run the additional real-time playback test with `./tools/engine.ps1 --headless --script ../tests/audio_controls.gd` without fixed FPS. Run `tools/audit_speech.py` in the isolated development speech environment. The two prior-profile fixtures are generated by running `tests/prior_profiles.gd` with the user argument `write` against each previous revision and `read` against this one. Always use empty, disposable SUNBEAM_SHOTS directories. Older results below or above describe their named checkpoints only.
+
+## 0.2.0B.1C checks
+
+The default suite includes dialogue_check.gd. Also run audio_controls.gd at normal playback speed and reading_soak.gd headless with --fixed-fps 60 --quit-after 124000. Run reading_benchmark.gd at 1280×720 with --quit-after 7000 and no fixed frame rate. For the review film allow 18000 frames at 30 FPS. The mail portion follows a continuous walking route. Other scenes use staged approaches and card examples. The earlier version-specific recording limits do not apply to this longer film.
+
+## Optional narration in 0.2.0B.1D
+
+Run the complete suite, the additional 1C checks above, the four synthetic prior-profile round trips and the offline bank audit in [voice production](voices.md). The film driver now includes silent conversation, explicit playback, supported and independent reading, mathematics and disabled audio. Validate the single identity, on-demand controls, absence of automatic speech in the packaged smoke test, and a clean Windows archive. Capture with --fixed-fps 30 --write-movie and the movie user argument.
+
+## 0.2.0B.1D.1
+
+Run all 34 suites including gait_check. It advances the production rig at 30, 60 and 120 updates per second and drives the playable controllers into a wall. These are simulated time steps. Inspect actual turns, contacts, load transitions and the six silhouettes visually too. Run the extra explorer matrix with -Explorer for rudder, bloomie, slyder, figby and ripple.
+
+Use the 1D supplemental commands above, including the real-time audio test, plus the [offline bank audit](voices.md) with the pinned model available. Verify the current save reader against synthetic direct and portable documents made on the same calendar day at each donor revision. A new day resets the daily counter on load.
+
+For a paired comparison use the same reading_benchmark.gd on each checkout with --quit-after 7800. It adds rapid turns, carrying, median frame times, 1% lows (reciprocal of the average of the slowest three of 210 intervals), and per-rig pose microseconds (median of 11 batches of 120 calls). Run alone with normal timing. Inspect the completion line and actual viewport.

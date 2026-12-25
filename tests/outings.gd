@@ -106,7 +106,7 @@ func run():
 	check(first==d.mail and g.mode=="play" and g.d.coins==0,"Resume mail")
 	await move(o.DOORS[(first+1)%3],PI)
 	await use("outing_door"+str((first+1)%3))
-	check(g.d.coins==0 and d.mail==first and o.SYMBOL[first] in g.last_speech,"Wrong doorstep keeps tag and gives clue")
+	check(g.d.coins==0 and d.mail==first and o.SYMBOL[first] in g.notice and not g.speech.busy(),"Wrong doorstep keeps tag and gives clue")
 	await move(o.PICNIC)
 	await use("outing_picnic")
 	check(d.picnic==0,"Start picnic")

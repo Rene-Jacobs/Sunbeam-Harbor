@@ -35,8 +35,17 @@ static func _ask(q:Dictionary, text:String, math:String, value:int, hint:String,
 	q.hint = hint
 	q.demo = demo
 	q.word = word
+	q.spoken = wording(text,math)
+
+
+# Use only the printed operands. The blank can be on either side.
+static func wording(text:String, math:String) -> String:
 	var sound := math.replace(" + ", " plus ").replace(" - ", " minus ").replace(" = ", " equals ").replace("?", "what number")
-	q.spoken = text if math.is_empty() else text + " " + sound + "?"
+	if text=="What number is missing?":
+		if math.begins_with("? = "):return "What is "+sound.trim_prefix("what number equals ")+"?"
+		if math.ends_with(" = ?"):return "What is "+sound.trim_suffix(" equals what number")+"?"
+		return sound.left(1).to_upper()+sound.substr(1)+"?"
+	return text if math.is_empty() else text + " " + sound + "?"
 
 
 static func _choices(q:Dictionary, right:String, others:Array) -> void:

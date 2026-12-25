@@ -92,19 +92,6 @@ exports/
 *.jpg
 *.jpeg
 *.webp
-!/media/explorers/harbor.jpg
-!/media/explorers/rudder.jpg
-!/media/explorers/bloomie.jpg
-!/media/explorers/slyder.jpg
-!/media/explorers/figby.jpg
-!/media/explorers/ripple.jpg
-!/media/explorers/pip.jpg
-!/media/explorers/bridge.jpg
-!/media/explorers/parcel.jpg
-!/media/explorers/fetch.jpg
-!/media/explorers/cottage.jpg
-!/media/explorers/lighthouse.jpg
-!/media/explorers/picnic.jpg
 *.mp4
 *.wav
 *.pdf
@@ -141,3 +128,8 @@ id_ed25519*
 *.tar.gz
 *.html
 !/tools/controls.html
+
+# Reviewed prerecorded dialogue
+!/game/speech.json
+!/tools/pronunciation.json
+!/tools/phrases.json

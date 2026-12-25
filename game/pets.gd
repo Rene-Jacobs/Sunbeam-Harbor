@@ -116,7 +116,7 @@ func action(id:String):
 		dig()
 	elif not mode.begins_with("pets_"): return
 	elif id=="pets_exit": g.show_mode("play")
-	elif id=="pets_hear": g.say(speech)
+	elif id=="pets_hear": g.say(speech,true)
 	elif id=="pets_back": panel("meet","Choose a friend to play with.")
 	elif id.begins_with("pets_pick_") and mode=="pets_meet":
 		var kind=id.trim_prefix("pets_pick_")
@@ -128,13 +128,12 @@ func action(id:String):
 			panel("short","Help Pip deliver mail to earn coins.")
 		else:
 			chosen=-1
-			panel("name","Choose a name to hear it.")
+			panel("name","Choose a name. Tap Hear to listen.")
 	elif id=="pets_mail" and mode=="pets_short": g.guide("mail")
 	elif id.begins_with("pets_name_") and mode=="pets_name":
 		chosen=clampi(int(id.trim_prefix("pets_name_")),0,NAMES.size()-1)
 		speech=NAMES[chosen]
 		g.ui.render(g)
-		g.say(speech)
 	elif id=="pets_confirm" and mode=="pets_name" and chosen>=0 and not d.kind:
 		if not g.pay(g.Economy.ADOPT):
 			panel("short","Help Pip deliver mail to earn coins.")
@@ -171,7 +170,6 @@ func panel(name_:String,line:String):
 	reaction=0.
 	speech=line
 	g.show_mode("pets_"+name_)
-	g.say(line)
 
 func pointer(event):
 	if event.button_index!=MOUSE_BUTTON_LEFT or not event.pressed: return
@@ -239,13 +237,16 @@ func draw():
 
 
 func play_with(action_:String):
+	g.player.model.react("happy" if action_=="pet" else "curious",1.45)
 	react=action_
 	reaction=2.
 	var i=KINDS.find(selected)
 	speech=quote[i]+" "+{"pet":["Tail wags!","Listen to that purr!","A happy hop!"],"treat":["Crunch, crunch!","Tiny nibbles!","Carrot time!"],"toss":["Fetch!","Pounce!","Catch!"]}[react][i]
 	g.ui.render(g)
 	g.sound.play([72,81,89][i],.15,true)
-	g.say(speech)
+	if action_=="pet" and g.elapsed>=g.chatter.get("pet",0.):
+		g.chatter.pet=g.elapsed+65.
+		g.gesture_for(g.explorer_name())
 
 func animal(kind):
 	var pet=Model.new()

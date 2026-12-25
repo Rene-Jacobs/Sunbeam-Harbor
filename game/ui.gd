@@ -17,6 +17,8 @@ var prompt
 var hint
 var aim
 var toast
+var transport:Array=[]
+var thought:Polygon2D
 var toast_bg
 var meter
 var message
@@ -78,6 +80,13 @@ func btn(s,x,y,w,h,key,col=GOLD,sz:=23):
 	var b=Button.new()
 	b.set_meta("action",key)
 	b.text=s
+	if s=="Read to me":
+		b.text="     "+s
+		b.draw.connect(func():
+			var origin=Vector2(14,b.size.y*.5)
+			b.draw_colored_polygon(PackedVector2Array([origin+Vector2(0,-4),origin+Vector2(5,-4),origin+Vector2(11,-10),origin+Vector2(11,10),origin+Vector2(5,4),origin+Vector2(0,4)]),INK)
+			for radius in [6.,10.]:b.draw_arc(origin+Vector2(10,0),radius,-.88,.88,14,INK,2.,true)
+		)
 	b.focus_mode=Control.FOCUS_NONE
 	b.mouse_default_cursor_shape=Control.CURSOR_POINTING_HAND
 	b.add_theme_font_override("font",type)
@@ -160,18 +169,19 @@ func render(game):
 			btn("Exit",24,650,113,49,"exit",INK,21)
 		"play":
 			card(20,18,404,78,DARK,22)
-			txt("SUNBEAM HARBOR",41,23,365,24,15,GOLD,false)
+			txt("SUNBEAM HARBOR",41,23,365,24,17,GOLD,false)
 			hint=txt("",41,45,371,40,22,PAPER,false)
-			btn("Hear",436,24,85,58,"hear",PAPER,20)
-			face_button=btn("Face clue",533,24,117,58,"face",MINT,19)
-			btn("Map",662,24,99,58,"atlas",GOLD,22)
-			btn("Math",773,24,99,58,"missions",PAPER,21)
-			btn("Bag",884,24,85,58,"bag",MINT,20)
+			card(432,18,545,72,DARK,22,2)
+			btn("Hear",438,25,89,56,"hear",MINT,21)
+			face_button=btn("Face clue",534,25,121,56,"face",PAPER,20)
+			btn("Map",662,25,97,56,"atlas",PAPER,21)
+			btn("Math",766,25,100,56,"missions",PAPER,21)
+			btn("Bag",873,25,97,56,"bag",PAPER,21)
 			card(983,24,159,58,DARK,19)
 			coin(1000,35,36)
-			txt("COINS",1043,27,85,20,14,GOLD)
+			txt("COINS",1043,27,85,20,16,GOLD)
 			wallet=txt(str(d.coins),1037,45,98,33,23,PAPER)
-			btn("Pause",1155,24,104,58,"pause",PAPER,19)
+			btn("Pause",1155,24,104,58,"pause",PAPER,21)
 			pet_button=btn(d.pets.get("name","Pet"),1067,103,189,57,"pets_open",GOLD,22)
 			deco=btn("Decorate",24,111,210,57,"home_edit",GOLD,23)
 			for area in g.areas.values():
@@ -195,10 +205,17 @@ func render(game):
 				var steps="Move   WASD or arrows       •       Use   E       •       Look   drag mouse"
 				banner(steps,286,509,708).set_meta("keys",[steps,"Left stick   Move     •     {x}   Use     •     Right stick   Look"])
 		"talk":
-			card(136,451,1008,229)
-			banner("PIP   /   PUFFIN MECHANIC",166,429,313)
-			txt(g.line,172,483,933,99,27)
-			btn("Hear again",175,594,185,56,"hear",MINT)
+			var panel=card(136,451,1008,229)
+			var source=g.player.model if g.responding else g.pip
+			var anchor=clampf(g.player.cam.unproject_position(source.global_position).x-136.,384.,936.)
+			panel.draw.connect(func():
+				var tip=Vector2(anchor,-24)
+				panel.draw_colored_polygon(PackedVector2Array([tip,tip+Vector2(-22,28),tip+Vector2(22,28)]),PAPER)
+			)
+			banner(g.explorer_name() if g.responding else "PIP   /   PUFFIN MECHANIC",166,429,325)
+			g.quiz.label(g.response if g.responding else g.line,172,478,933,107,28)
+			if d.settings.voice:btn("Read to me",175,594,196,56,"hear",MINT,20)
+			if g.response:btn("Back to Pip" if g.responding else g.explorer_name()+"’s reply",405,594,286,56,"talk_reply",MINT,21)
 			if g.offer: btn("Keep exploring",404,594,300,56,"close",PAPER)
 			var line="Replay" if g.offer else "Let’s go!"
 			btn(line+"    E",809,594,291,56,"replay" if g.offer else "close").set_meta("keys",[line+"    E",line+"    {a}"])
@@ -209,6 +226,7 @@ func render(game):
 			for i in 6:
 				btn(["Keep playing","My bag","How to play","Settings","Back to the square","Save & title"][i],437,181+i*69,406,55,
 					["close","bag","help","settings","home","title"][i],GOLD if i==0 else MINT)
+			if g.player.ride<0: btn("Storybook",936,260,220,58,"read_open",MINT,22)
 			if g.player.ride<0: btn("Explorers",936,180,220,58,"explorers",GOLD,22)
 			txt("Saved on this computer" if not g.record.failed else "Could not save",394,596,492,28,17,TIDE)
 		"settings":
@@ -235,14 +253,15 @@ func render(game):
 		"bag":
 			card(268,70,744,580)
 			txt(g.profiles.label()+"’s bag",280,90,720,66,40,INK,true,true)
-			txt("%d coins      •      Math today    %d / %d"%[d.coins,d.daily.count,d.settings.goal],278,148,720,37,21,TIDE)
+			txt(("%d coin" if d.coins==1 else "%d coins")%d.coins+"      •      Math today    %d / %d"%[d.daily.count,d.settings.goal],278,148,720,37,21,TIDE)
 			var arr=["Sun gears     %d / 2"%(d.found.size()-d.gears),"Found ducks     %d / 3"%d.ducks.size(),"Pearls     %d / 6"%d.shells.size(),"Stars     %d"%d.stars,"Blocks     Endless","Lamp     "+("At home" if d.lamp else ("Ready!" if d.lit else "Locked"))]
 			for i in arr.size():
 				card(315+(i%2)*333,190+(i/2)*91,312,74,MINT,17,0)
 				txt(arr[i],315+(i%2)*333,190+(i/2)*91,312,74,22)
 			txt("Harbor signals      %d / 3"%[int(d.gears==2)+int(d.apples==3)+int(d.fed==2)],281,467,718,43,21,TIDE)
-			btn("Map",348,543,258,62,"atlas",MINT)
-			btn("Back",644,543,286,62,"close")
+			btn("Map",308,543,179,62,"atlas",MINT)
+			if g.player.ride<0:btn("Storybook",505,543,241,62,"read_open",MINT)
+			btn("Back",764,543,204,62,"close")
 		"atlas":
 			map_view()
 		"build":
@@ -262,11 +281,37 @@ func render(game):
 			txt("A giant duck in the sky?!\nPip says that’s perfectly normal.",114,569,685,84,26,INK,false)
 			banner("YOU EARNED A LIGHTHOUSE LAMP",741,515,427)
 			btn("Take it home",787,580,338,68,"close",GOLD,29)
-	toast_bg=card(290,mode_y(mode),700,56,INK,23,5)
-	toast=txt("",290,mode_y(mode),700,56,23,PAPER)
+	transport.clear()
+	if mode in ["play","activity","talk","read_reward"]:
+		var x=468 if mode=="play" else 24
+		var y=(293 if g.on_bridge() else 98) if mode=="play" else (25 if mode=="talk" else 87)
+		if mode=="activity":y=30 if g.quiz.tier==3 else (659 if g.quiz.tier>0 else 590)
+		if mode=="read_reward":y=24
+		for i in 3:
+			var control=btn(["Pause","Stop","Replay"][i],x+i*114,y,107,43,["voice_hold","voice_stop","voice_replay"][i],MINT,17)
+			control.hide()
+			transport.append(control)
+	toast_bg=card(230,mode_y(mode),820,56,INK,23,5)
+	thought=Polygon2D.new()
+	thought.color=INK
+	thought.polygon=PackedVector2Array([Vector2(-17,2),Vector2(0,-19),Vector2(17,2)])
+	toast_bg.add_child(thought)
+	toast=txt("",238,mode_y(mode),804,56,21,PAPER)
 	set_toast(g.notice if g.notice_time>0 else "")
 	prize=null
 	if g.celebration>0: celebrate()
+
+func _process(_dt):
+	if is_instance_valid(thought) and thought.visible:
+		var source=g.pip if g.caption_role=="Pip" else g.player.model
+		var p=g.player.cam.unproject_position(source.global_position)
+		thought.position.x=clampf(p.x-230.,32.,788.)
+	if not transport:return
+	var active=g.speech.busy() and not g.speech.fading
+	if active!=transport[0].visible:
+		for item in transport:item.visible=active
+		g.pad.nav.dirty=true
+	if active:transport[0].text="Resume" if g.speech.stream_paused else "Pause"
 
 func mode_y(mode):
 	return 565 if mode=="play" else (15 if mode=="build" else 81)
@@ -274,6 +319,8 @@ func mode_y(mode):
 func set_toast(s):
 	toast_bg.visible=not s.is_empty()
 	toast.visible=toast_bg.visible
+	thought.visible=g.mode=="play" and g.caption!="" and s.ends_with(g.caption)
+	toast.add_theme_font_size_override("font_size",17 if s.length()>62 else 21)
 	toast.text=s
 
 func celebrate():

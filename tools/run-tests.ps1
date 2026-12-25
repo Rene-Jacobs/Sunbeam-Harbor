@@ -8,6 +8,13 @@ Set-HarborSandbox $destination
 Assert-HarborSandbox
 $game=Join-Path $root 'game'
 $suites=[ordered]@{
+  'dialogue_check' = 'Dialogue \d+ checks, 0 failures'
+  'physical_stories' = 'Physical adventures .*pass true'
+  'speech_catalog' = 'Spoken prompts .* missing 0'
+  'reading_controls' = 'Reading controls \d+ checks, 0 failures'
+  'reading_routes' = 'Story trails \d+ checks, 0 failures'
+  'reading_check' = 'Reading \d+ checks, 0 failures'
+  'gait_check' = 'Gait \d+ checks, 0 failures'
   'motion_check' = 'Motion \d+ checks, 0 failures'
   'explorers' = 'Explorers \d+ checks, 0 failures'
   'foundation' = 'Foundation \d+ checks, 0 failures'

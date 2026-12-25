@@ -34,8 +34,8 @@ func setup(router):
 		var style=StyleBoxFlat.new()
 		style.set_corner_radius_all(19)
 		style.draw_center=false
-		style.set_border_width_all(7 if node==rim else 4)
-		style.border_color=g.ui.INK if node==rim else Color("ffae15")
+		style.set_border_width_all(8 if node==rim else 5)
+		style.border_color=g.ui.INK if node==rim else Color("ffbf18")
 		node.add_theme_stylebox_override("panel",style)
 	legend.add_theme_stylebox_override("panel",g.ui.style(Color("0d304bed"),16,2))
 	hint.add_theme_font_override("font",g.ui.type)
@@ -182,7 +182,7 @@ func refresh():
 		if g.mode=="explorers":
 			# Keep the focused control distinct from the gold confirmed candidate.
 			rect=rect.grow(1.5)
-		var color=Color("43efec") if g.mode=="explorers" else Color("ffae15")
+		var color=Color("43efec") if g.mode=="explorers" else Color("ffbf18")
 		ring.get_theme_stylebox("panel").border_color=color
 		rim.position=rect.position-Vector2(7,7)
 		rim.size=rect.size+Vector2(14,14)

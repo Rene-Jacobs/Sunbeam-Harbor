@@ -285,12 +285,25 @@ func _input(e):
 			get_viewport().set_input_as_handled()
 			if e.keycode in [KEY_ESCAPE,KEY_ENTER,KEY_SPACE,KEY_E,KEY_KP_ENTER]: resume()
 			return
+		if g.mode=="talk" and e.keycode in [KEY_H,KEY_R] and not quick_help:
+			get_viewport().set_input_as_handled()
+			g.action("talk_reply" if e.keycode==KEY_R else "hear")
+			return
+		if g.mode in ["talk","play","activity","read_reward"] and g.speech.busy() and e.keycode in [KEY_F5,KEY_F6,KEY_F7]:
+			get_viewport().set_input_as_handled()
+			g.action({KEY_F5:"voice_replay",KEY_F6:"voice_hold",KEY_F7:"voice_stop"}[e.keycode])
+			return
 		if e.keycode==KEY_F1:
 			get_viewport().set_input_as_handled()
 			if quick_help: close_help()
 			else: show_help()
 			return
-		var menu_keys=g.mode in ["title","pause","explorers"] and (e.keycode in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_TAB] or ((nav.keyboard_nav or g.mode=="explorers") and e.keycode in [KEY_ENTER,KEY_SPACE,KEY_KP_ENTER]))
+		if e.keycode in [KEY_BRACKETLEFT,KEY_BRACKETRIGHT] and g.mode in ["read_sign","read_album","read_note","read_kites"]:
+			get_viewport().set_input_as_handled()
+			g.reading.step_word(1 if e.keycode==KEY_BRACKETRIGHT else -1)
+			return
+		var parent_nav=g.mode=="parents" and g.ui.parent_page.unlocked and (g.ui.parent_page.panel in ["","reading_reset","export"]) and not g.ui.parent_page.profile_page.dialog
+		var menu_keys=(parent_nav or g.mode in ["title","pause","explorers"] or (g.mode=="bag" and e.keycode!=KEY_TAB) or g.mode.begins_with("read_")) and (e.keycode in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_TAB] or ((nav.keyboard_nav or g.mode=="explorers" or g.mode.begins_with("read_")) and e.keycode in [KEY_ENTER,KEY_SPACE,KEY_KP_ENTER]))
 		if menu_keys or g.mode.begins_with("ctl_") or purchase:
 			get_viewport().set_input_as_handled()
 			var key=e.keycode
@@ -461,7 +474,9 @@ func camera(dt):
 	# step must not take the view away from the object being approached.
 	var weight=smoothstep(.42,.93,-mv.normalized().y)*smoothstep(.1,.6,mv.length())
 	if g.nearby and g.nearby!="pets_open": weight*=.24
-	var delta=angle_difference(p.yaw,p.model.rotation.y)
+	# Follow the requested travel angle. The animated rig can still be
+	# finishing a previous turn when the stick changes direction.
+	var delta=atan2(-mv.x,-mv.y)
 	if absf(delta)<1.2:
 		p.yaw+=clampf(delta*1.38,-.83,.83)*weight*dt
 		p.pitch=lerpf(p.pitch,.39,weight*dt*.88)
@@ -526,6 +541,7 @@ func back():
 	elif m=="home_decor" and g.home.selected: g.action("home_cancel")
 	elif m.begins_with("home_"): g.action("home_exit")
 	elif m.begins_with("pets_"):g.action("pets_back" if m in ["pets_visit","pets_name","pets_short"] else "pets_exit")
+	elif m.begins_with("read_"):g.action("read_exit")
 	elif m.begins_with("outing_"):g.action("outing_cancel")
 	elif m in ["settings","help"]:g.action("back")
 	elif m=="play":
@@ -593,6 +609,9 @@ func dispatch(key:String):
 	if m=="pad_confirm":return
 	if key in ["lb","rb"]:
 		var step=1 if key=="rb" else -1
+		if m in ["read_sign","read_album","read_note","read_kites"]:
+			g.reading.step_word(step)
+			return
 		if m.begins_with("ctl_"):
 			if m!="ctl_test": panel.page(step)
 		elif m=="parents":
@@ -655,6 +674,7 @@ func dispatch(key:String):
 			if key=="x" and "erase" in ids():g.ui.parent_page._command("erase")
 		_:
 			if key=="y" and m.begins_with("pets_"):g.action("pets_hear")
+			if key=="y" and m.begins_with("read_"):g.action("read_instructions")
 			if key=="y" and m.begins_with("outing_"):g.action("outing_hear")
 
 func _overlay(mode:String):
@@ -714,7 +734,6 @@ func draw_buy():
 	u.txt("%d coins     •     You have %d"%( [cost,g.d.coins]),311,302,658,57,26,u.TIDE)
 	u.btn("Keep looking",343,406,283,72,"pad_cancel",u.MINT,23)
 	u.btn("Buy for %d coins"%cost,654,406,281,72,"pad_buy",u.GOLD,23)
-	g.say("Buy "+g.home.F.NAMES[item]+" for "+str(cost)+" coins?")
 
 func disconnect_overlay():
 	if disconnected:return
@@ -733,7 +752,6 @@ func disconnect_overlay():
 	u.txt("Your game is safe. Connect a controller or use the keyboard.",259,296,762,55,23,u.INK)
 	u.txt("Press the pause button or Enter, or click below.",268,353,744,52,21,u.TIDE)
 	u.btn("Keep playing",426,436,428,76,"pad_resume",u.GOLD,29)
-	g.say("Game paused. Your progress is safe. Connect your controller or press Enter.")
 
 func resume():
 	if not disconnected:return

@@ -10,7 +10,7 @@ func solve(skill:String):
 	check(g.mode=="activity" and g.quiz.q.skill==skill,"Open "+skill)
 	var q=g.quiz.q
 	check(not g.quiz.text and g.quiz.pick<0 and not q.attempts,"Neutral opening "+skill)
-	check(q.level==3 and g.last_speech==q.spoken,"Starting level and speech "+skill)
+	check(q.level==3 and not g.speech.busy() and not q.spoken.is_empty(),"Starting level and speech "+skill)
 	var before=g.d.daily.count
 	if q.choices.is_empty():
 		for digit in str(int(q.answer)):

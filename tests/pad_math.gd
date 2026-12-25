@@ -39,7 +39,7 @@ func mission(skill:String):
 	await choose("q_choose_"+skill)
 	check(g.mode=="activity" and g.quiz.q.skill==skill and not g.quiz.finished,"Open "+skill)
 	check(g.quiz.pick==-1 and g.quiz.text.is_empty() and g.quiz.q.attempts==0,"No answer preselected")
-	check(g.quiz.tier==0 and g.quiz.q.help==0 and g.last_speech==g.quiz.q.spoken,"Unassisted question "+skill)
+	check(g.quiz.tier==0 and g.quiz.q.help==0 and not g.speech.busy() and not g.quiz.q.spoken.is_empty(),"Unassisted question "+skill)
 	visited[skill]=true
 
 func number_entry():
@@ -99,7 +99,7 @@ func aids(demo:bool):
 	var q=quiz.q
 	var before=g.d.daily.count
 	await tap(JOY_BUTTON_RIGHT_SHOULDER,18)
-	check(quiz.tier==1 and not q.attempts and g.last_speech==q.hint,"One hint per held bumper")
+	check(quiz.tier==1 and not q.attempts and not g.speech.busy() and not q.hint.is_empty(),"One hint per held bumper")
 	navigation("Hint")
 	await choose("q_read_hint")
 	check(g.last_speech==q.hint,"Listen to hint")

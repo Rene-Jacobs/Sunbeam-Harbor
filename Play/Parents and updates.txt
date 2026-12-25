@@ -1,4 +1,4 @@
-Sunbeam Harbor • Windows 0.2.0A.1  •  Private review
+Sunbeam Harbor • Windows 0.2.0B.1D.1  •  Private review
 Pre-release • Active Development
 
 GET STARTED
@@ -35,9 +35,47 @@ Parent Testing is separate. Look for Testing Mode. Copy to Parent Testing
 replaces its progress after a backup. From Testing the source is player one.
 Changes made in Testing stay there. Switching back returns to player one.
 
+READING
+Parents > Reading shows progress, history and settings for this player.
+There are five in-game reading levels. They have no grade equivalents.
+New players start at 1. Change levels or turn off automatic adjustment.
+Changes apply to new activities. Each saved story keeps its current clue.
+Hints and passage audio can be turned off separately. Instructions use
+the bundled narrator. All speech is recorded and plays offline.
+
+The Accuracy page separates unaided first responses from first responses
+after help. Each rate uses only first responses of that kind. Eventually
+solved divides resolved decisions by decisions attempted. A linked clue
+counts separately. Walking, inspecting a clue and returning a basket cost
+nothing. Help does not reduce the reward. Recent totals cover up to 500
+events. Earlier navigation history is unavailable.
+
+Everyone talks in writing. No one speaks automatically. In Audio & PIN,
+turn Narration on or off and change its volume. In Reading > Settings,
+choose Normal or Slower for passages and turn word highlighting on or off.
+Listening to a clue or word counts as support. Hearing a math question
+leaves first-attempt scoring unchanged. Help still counts separately.
+Start playtest under Reading > Settings to count session events. Save
+report writes HTML and JSON beside this profile. Read the displayed path
+to find them. End test clears the counters. The files stay on the PC.
+Delete last report and confirm to remove the latest pair in this run.
+Older exports can be kept or removed from their folder. A session is off
+at launch. A long interval without progress may simply mean a child was exploring.
+Only activate this optional tool when you want a local report.
+
+One unaided first decision per card can count toward a level change.
+After eight, seven correct across at least three cards can move up one.
+Three or fewer correct can move down one. Help and retries stay outside
+these decisions. All attempts still appear in the separate reading report.
+The reading CSV covers the latest 500 events, including help. Keep it
+private. Reset reading backs up this player and clears the reading record,
+story pages and pending reading trips. It keeps the current settings,
+coins, math, pets and other adventures. Parent Testing has a test-only
+coin button in Reading > Settings. Use the temporary launcher for trials.
+
 TRANSFERS AND REPORTS
 Export Player Save creates one .island file in Transfers. It includes the
-active adventure, explorer colors and selection, settings, math progress
+active adventure, explorer colors and selection, reading data, math progress
 and detailed learning history. Older saves open with Rudder. Use this build
 or newer for new transfers. Keep an original backup before updating.
 Keep it private. It excludes the installation PIN, nickname and controls.
@@ -49,7 +87,8 @@ Export CSV saves a local SunbeamHarbor-learning report. Do not send reports to o
 
 RESET AND UPDATE
 Reset Adventure Progress keeps learning. Reset Math Learning History keeps
-the adventure. Reset Entire Player Profile clears both for that player.
+the adventure. Both preserve reading. Reset Entire Player Profile clears
+all three for that player.
 Settings remain. A full reset also returns the player to Rudder.
 Restore Previous Backup can reverse a replacement. Resets leave older
 snapshots, exports, reports and backups on disk. Close the game

@@ -290,7 +290,6 @@ func _choose(id):
 func _redraw(line=""):
 	g.ui.render(g)
 	if line!="": speech=line
-	if speech!="": g.say(speech)
 
 func _open(buy):
 	if g.mode!="play": return
@@ -308,7 +307,6 @@ func _open(buy):
 				break
 		page=data.owned.keys().find(selected)/9
 	g.show_mode("home_store" if buy else "home_decor")
-	g.say(speech)
 
 func _exit():
 	if g.mode=="home_sit": _stand()
@@ -385,7 +383,7 @@ func action(id:String):
 			if item in pieces and _in_cottage(g.player.position) and g.gap(g.player.position,pieces[item].position)<1.61: _use(item)
 		return
 	if id=="home_hear":
-		g.say(speech)
+		g.say(speech,true)
 		return
 	if id=="home_exit" or g.mode=="home_sit":
 		_exit()
@@ -439,7 +437,7 @@ func action(id:String):
 		idx=pos
 		note=""
 		g.ui.render(g)
-		if not can_place(selected,idx): g.say("Someone is here already. Try a green circle.")
+		if not can_place(selected,idx): g.announce("Someone is here already. Try a green circle.")
 
 func pointer(event):
 	if event.button_index!=MOUSE_BUTTON_LEFT or g.mode!="home_decor" or event.position.x<462: return
@@ -493,17 +491,16 @@ func _use(id):
 		seat=id
 		seat_yaw=g.player.model.rotation.y
 		g.show_mode("home_sit")
-		g.say(speech)
 	elif id=="music_box" or id=="treasure":
 		sounds_left=12 if id=="music_box" else 4
 		beat=0.
-		g.announce("A song for the sea!" if id=="music_box" else "A little treasure tune!",2,false)
+		g.announce("A song for the sea!" if id=="music_box" else "A little treasure tune!",2)
 	elif id in ["bubble_machine","toy_box","toy"]:
 		_end_effect()
 		fx_item=id
 		fx_time=6.
 		g.sound.play(77,.246)
-		g.announce({"bubble_machine":"Bubble time!","toy_box":"Wiggle, wiggle!","toy":"Boing!"}[id],2,false)
+		g.announce({"bubble_machine":"Bubble time!","toy_box":"Wiggle, wiggle!","toy":"Boing!"}[id],2)
 
 func _end_effect():
 	if fx_item in pieces:

@@ -34,6 +34,48 @@ var feedback
 var display
 var math_line
 
+# Resolve offsets against what is printed, including a blank on either
+# side. The highlight never looks at the expected result or the choices.
+var speech_map=[]
+var speech_prompt:=""
+var marker
+var marked:=-1
+
+static func equation_map(q:Dictionary) -> Array:
+	var indices=[]
+	if q.math.is_empty() or q.math.contains("●"):return indices
+	var result=q.text=="What number is missing?" and (q.math.begins_with("? = ") or q.math.ends_with(" = ?"))
+	var skip=2 if result else (0 if q.text=="What number is missing?" else q.text.split(" ",false).size())
+	for j in skip:indices.append(-1)
+	var tokens=q.math.split(" ",false)
+	for j in tokens.size():
+		if result and tokens[j] in ["?","="]:continue
+		indices.append(j)
+		if tokens[j]=="?":indices.append(j)
+	return indices
+
+func follow_speech():
+	if not is_instance_valid(marker) or not is_instance_valid(math_line):return
+	var speech=g.speech
+	var n=-1
+	if g.d.reading.get("highlight",true) and speech.last_key==speech_prompt and speech.playing and not speech.fading:
+		var idx=speech.prompt_index
+		if idx>=0 and idx<speech_map.size():n=speech_map[idx]
+	if n==marked:return
+	marked=n
+	marker.visible=false
+	if n<0:return
+	var items=math_line.text.split(" ",false)
+	if n>=items.size():return
+	var sz=math_line.get_theme_font_size("font_size")
+	var before=" ".join(items.slice(0,n))+(" " if n else "")
+	var gap=u.type.get_string_size(before,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x
+	var width=u.type.get_string_size(items[n],HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x
+	var full=u.type.get_string_size(math_line.text,HORIZONTAL_ALIGNMENT_LEFT,-1,sz).x
+	marker.position=math_line.position+Vector2((math_line.size.x-full)*.5+gap-4.,4.)
+	marker.size=Vector2(width+8.,math_line.size.y-8.)
+	marker.visible=true
+
 func setup(game):
 	g=game
 	u=g.ui
@@ -54,7 +96,6 @@ func bind_question(location:String, skill:String):
 func open(location:String,skill:String=""):
 	bind_question(location,skill)
 	g.show_mode("activity")
-	repeat()
 
 func begin_mix():
 	batch=0
@@ -114,10 +155,15 @@ func repeat(force:=false):
 	if tier==3:
 		g.say(readable(q.demo),force)
 		return
-	g.say(q.spoken,force)
+	# Older pending problems keep their saved fields. Speak the current
+	# rendering of the printed equation without modifying the record.
+	var prompt=q.spoken
+	if q.text=="What number is missing?":prompt=preload("res://questions.gd").wording(q.text,q.math)
+	speech_prompt=prompt
+	if g.say(prompt,force):g.session.event("math_narration")
 
 func readable(s:String):
-	return s.replace(" + "," plus ").replace(" - "," minus ").replace(" = "," equals ").replace("?", " what number ")
+	return s.replace(":00"," o'clock").replace(":30"," thirty").replace(" cm"," centimeters").replace(" + "," plus ").replace(" - "," minus ").replace(" = "," equals ").replace("?", " what number ")
 
 func show_tools():
 	if not g.d.settings.hints: return
@@ -171,7 +217,7 @@ func draw_demo():
 	label(q.text+"  "+q.math,253,202,774,90,25,SEA)
 	u.card(244,303,792,155,LIGHT,15,0)
 	label(q.demo,285,306,710,150,25,INK)
-	button("Hear again",245,504,189,64,"hear",MINT,21)
+	button("Read to me",245,504,189,64,"hear",MINT,19)
 	button("New example to try",457,504,357,64,"fresh",GOLD,24)
 	button("Explore",837,504,196,64,"exit",MINT,21)
 
@@ -192,13 +238,18 @@ func draw():
 	u.card(611,22,647,674,CREAM,25)
 	var progress="Today    %d / %d"%[g.d.daily.count,g.d.settings.goal]
 	u.txt(progress,644,44,246,42,20,SEA,false)
-	button("Hear",953,40,125,51,"hear",MINT,21)
+	button("Read to me",890,36,190,56,"hear",MINT,20)
 	if g.d.settings.hints:
-		button("Hint",1094,40,132,51,"hint",MINT,21)
+		button("Hint",1094,36,132,56,"hint",MINT,22)
 	label(q.text,645,100,580,117,28)
 	math_line=null
+	marker=null
+	marked=-1
+	speech_map=equation_map(q)
 	display=null
 	if not q.math.is_empty():
+		marker=u.card(641,219,10,62,GOLD,10,0)
+		marker.visible=false
 		math_line=fitted(q.math,641,215,587,70,43)
 	feedback=label(result,638,284,589,50,19,BLUE)
 	if active_board:
@@ -240,6 +291,7 @@ func update_entry():
 		display.text=text if text else "?"
 	if is_instance_valid(math_line) and q.choices.is_empty():
 		var eq=q.math.replace("?",text if text else "?")
+		marked=-2
 		var size=43
 		while size>20 and u.type.get_string_size(eq,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x>570: size-=1
 		math_line.add_theme_font_size_override("font_size",size)
@@ -251,8 +303,7 @@ func help(level:int):
 	if level>tier: g.record.learn.help(slot,level)
 	tier=level
 	g.ui.render(g)
-	if tier==1: g.say(q.hint)
-	if tier==3: repeat()
+	g.speech.cancel()
 
 func exit():
 	var next="play"
@@ -266,7 +317,6 @@ func fresh():
 		g.bind_bridge()
 		active_board=false
 		g.show_mode("play")
-		g.repeat_text()
 	else: open(slot,q.skill)
 
 func action(id:String):
@@ -337,12 +387,14 @@ func submit():
 	g.mark_goal()
 	g.player.model.react("delighted" if correct else "encouraging")
 	if not correct:
+		g.session.event("math_retry")
 		result="Take another look. You can try again!"
 		text=""
 		pick=-1
 		g.ui.render(g)
-		g.say(result)
+		g.speech.cancel()
 		return
+	g.session.event("math_complete")
 	g.sound.chime()
 	if slot=="practice" or slot.begins_with("more_") or slot=="wall":
 		# No limit or cooldown. Frequency controls the length of an optional
@@ -363,6 +415,7 @@ func submit():
 func key(code):
 	if code==KEY_ESCAPE:
 		exit()
+	elif code==KEY_R and not finished: repeat(true)
 	elif tier==3:
 		if code==KEY_ENTER: fresh()
 	elif finished:

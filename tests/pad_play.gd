@@ -111,7 +111,10 @@ func adopt():
 	var before=g.d.coins
 	await choose("pets_adopt",21)
 	check(g.mode=="pets_name" and not g.d.pets.kind,"Ask for a name before charging")
+	var heard_before=g.last_speech
 	await choose("pets_name_1")
+	check(g.last_speech==heard_before and g.pets.speech=="Coco" and not g.speech.busy(),"Name selection only updates the label")
+	await choose("pets_hear")
 	check(g.pets.chosen==1 and g.last_speech=="Coco" and g.d.coins==before,"Listen to a name")
 	await focus("pets_confirm")
 	await wait(22)

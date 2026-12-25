@@ -2,7 +2,15 @@ extends SceneTree
 func _initialize():
 	var credits=FileAccess.open(OS.get_environment("SUNBEAM_PLAY_DIR").path_join("Licenses.txt"),FileAccess.WRITE)
 	credits.store_line(ProjectSettings.get_setting("application/config/name")+"  |  "+ProjectSettings.get_setting("application/config/version"))
-	credits.store_line("Game artwork and sound are generated locally. System fonts and Windows speech voices are provided by the PC.")
+	credits.store_line("Optional narration is AI-generated offline with Piper and Bryce Beattie's en_US-kristin-medium voice.")
+	credits.store_line("Voice marked public domain by the trainer. Training sources include US public-domain LibriVox recordings.")
+	credits.store_line("https://brycebeattie.com/files/tts/   https://librivox.org/pages/public-domain/")
+	credits.store_line("https://huggingface.co/rhasspy/piper-voices/blob/97f2183611472245675bc257b5849a85ad0e853e/en/en_US/kristin/medium/MODEL_CARD")
+	credits.store_line("Production tools include Piper (GPL-3.0-or-later), eSpeak NG, ONNX Runtime and libsndfile.")
+	credits.store_line("https://github.com/OHF-Voice/piper1-gpl")
+	credits.store_line("Only rendered sound is included. No model, voice tensors or synthesis runtime is distributed.")
+	credits.store_line("Third-party rights remain independent of the project license.")
+	credits.store_line("Music, effects and artwork are generated locally. System fonts are provided by the PC.")
 	credits.store_line("Built with Godot Engine 4.8 stable. https://godotengine.org/license/")
 	credits.store_line(Engine.get_license_text())
 	for entry in Engine.get_copyright_info():

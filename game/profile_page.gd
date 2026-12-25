@@ -52,12 +52,12 @@ func draw():
 	ui._line("Each launch starts on player one. All profiles share your local parent PIN.")
 	ui._rect(270,120,965,108,ui.NAVY,16)
 	ui._txt(profiles.label(),294,132,292,43,26,ui.GOLD,true)
-	ui._txt("%d stars    •    %d coins"%[d.stars,d.coins],294,173,281,39,18,ui.WHITE)
+	ui._txt(ui.reading_report.amount(d.stars,"star")+"    •    "+ui.reading_report.amount(d.coins,"coin"),294,173,281,39,18,ui.WHITE)
 	ui._btn("Switch to "+other,587,148,277,52,"profile/switch",ui.MINT,17)
 	ui._btn("Copy to Parent Testing",881,148,329,52,"profile/copy",ui.PAPER)
 	if profiles.pending():
 		ui._rect(270,241,965,99,HONEY)
-		ui._txt("Previous save   •   %d stars"%profiles.legacy_stars(),293,248,529,39,21,ui.INK,true)
+		ui._txt("Previous save   •   "+ui.reading_report.amount(profiles.legacy_stars(),"star"),293,248,529,39,21,ui.INK,true)
 		ui._txt("Choose who keeps it. The other player starts fresh.",293,283,524,43,17,ui.INK)
 		ui._btn("Give to Explorer",820,265,174,49,"profile/assign_player",ui.GOLD)
 		ui._btn("Give to Testing",1005,265,205,49,"profile/assign_testing",ui.GOLD)
@@ -197,8 +197,10 @@ func _review(path:String):
 	heading=("Restore backup for " if op=="restore" else "Import save for ")+profiles.label()+"?"
 	var file := path.get_file()
 	if file.length()>88: file=file.left(42)+"…"+file.right(42)
-	detail="%s\n%d stars   •   %d coins   •   %d answers on %s\n\n"%[
-			file,preview.stars,preview.coins,preview.count,preview.day]
+	var totals=ui.reading_report
+	detail="%s\n%s   •   %s   •   %s on %s\n\n"%[
+			file,totals.amount(preview.stars,"star"),totals.amount(preview.coins,"coin"),
+			totals.amount(preview.count,"answer"),preview.day]
 	detail+="This replaces "+profiles.label()+"’s progress and settings after saving a backup. The parent PIN and the other profile stay the same."
 
 func _error():

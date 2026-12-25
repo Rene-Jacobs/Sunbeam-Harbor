@@ -1,6 +1,6 @@
 # Sunbeam Harbor on Windows
 
-Use Windows x64, an interactive desktop with OpenGL 3.3 support, Git, PowerShell 7 and Python 3.14 on PATH as `python`. No pip packages are required. Install an English Windows speech voice for narration and the packaged speech test.
+Use Windows x64, an interactive desktop with OpenGL 3.3 support, Git, PowerShell 7 and Python 3.14 on PATH as `python`. No pip packages are required. Speech is bundled. Only the optional development renderer needs the separate [voice environment](voices.md).
 
 ## Checkout layout
 
@@ -49,9 +49,9 @@ python -B tools/test_gate_privacy.py "$output/Play"
 Get-FileHash "$output/*.zip"
 ```
 
-Stop on any error. Use a fresh output folder on every build. The default is `Sunbeam-Harbor-Local/Builds/0.2.0A.1`. The release test needs the successful suite fixtures from the same local directory. Keep the generated Play folder together. `Playtest.cmd` beside it starts a new isolated temporary copy each time. It leaves that copy in the Windows temporary folder. Use synthetic data only.
+Stop on any error. Use a fresh output folder on every build. The default is `Sunbeam-Harbor-Local/Builds/0.2.0B.1D.1/Windows`. The release test needs the successful suite fixtures from the same local directory. Keep the generated Play folder together. `Playtest.cmd` beside it starts a new isolated temporary copy each time. It leaves that copy in the Windows temporary folder. Use synthetic data only.
 
-The build stages the approved game files into a fresh Temporary folder. It generates engine notices and an offline controller guide, embeds the PCK, checks the archive and compares the six ZIP entries with Play. `Sunbeam Harbor License.txt` is an exact copy of the [project license](../LICENSE). `Licenses.txt` contains the engine and third-party notices. The launcher stays outside `Sunbeam-Harbor-v0.2.0-alpha.2-Windows.zip`. The preset writes the product name and file description into `Play/SunbeamHarbor.exe`. The 0.2.0A.1 review maps semantic version 0.2.0-alpha.2 to the four-part Windows version 0.2.0.2. Use a separate output directory to keep the prior 0.2.0A build. Both executable version fields are checked. The export preset's relative template path resolves in staging. Use the script for exports.
+The build stages the approved game files into a fresh Temporary folder. It generates engine notices and an offline controller guide, embeds the PCK, checks the archive and compares the six ZIP entries with Play. `Sunbeam Harbor License.txt` is an exact copy of the [project license](../LICENSE). `Licenses.txt` contains the engine and third-party notices. The launcher stays outside `Sunbeam-Harbor-v0.2.0-alpha.7-Windows.zip`. The preset writes the product name and file description into `Play/SunbeamHarbor.exe`. The 0.2.0B.1D.1 review maps semantic version 0.2.0-alpha.7 to the four-part Windows version 0.2.0.7. Use a separate output directory to keep the prior 0.2.0A.1 build. Both executable version fields are checked. The export preset's relative template path resolves in staging. Use the script for exports.
 
 ## Updating the reviewed inputs
 
@@ -62,3 +62,5 @@ python -B -c "import pathlib,hashlib,sys; p=pathlib.Path(sys.argv[1]); d=p.read_
 ```
 
 New runtime files also require review of the expected PCK layout in `verify.py`. To refresh the controller pages, run the graphical controls suite in [testing](testing.md), inspect its three guide PNGs, then copy only the approved layouts into `media/controls` under their existing names. Review both the HTML template and generated guide. Never approve a directory just to satisfy a failing check.
+
+The review launcher offers to retain completed HTML and JSON pairs after closing. Choose Y to copy them to a new Reports subdirectory next to the launcher. N leaves the original trial in temporary storage. Use `--smoke` for a short noninteractive test.

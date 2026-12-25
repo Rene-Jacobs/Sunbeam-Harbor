@@ -48,7 +48,7 @@ func switch_to(id):
 	g.action("explorers")
 	await wait(13)
 	g.action("pick/"+id)
-	g.action("intro")
+	g.action("gesture")
 	await wait(68)
 	await shot("intro-"+id)
 	await wait(46)

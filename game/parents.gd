@@ -17,7 +17,8 @@ const BORDER := Color("#d7e8e5")
 const Access=preload("res://parent_access.gd")
 static var failures:=0
 static var retry_after:=0
-const TABS := ["Overview","Skill levels","By day","Mistakes","Practice","Skill mix","Difficulty","Audio & PIN","Profiles & saves"]
+const TABS := ["Overview","Skill levels","By day","Mistakes","Practice","Skill mix","Difficulty","Audio & PIN","Profiles & saves","Reading"]
+var reading_report=preload("res://reading_report.gd").new()
 const GROUPS := ["Algebra & missing numbers","Addition & subtraction","Number sense & place value",
 		"Word problems & reasoning","Time & money","Geometry & measurement"]
 const NAMES := {
@@ -192,13 +193,13 @@ func _draw_page() -> void:
 		profile_page.recovery()
 		return
 	for i in TABS.size():
-		if i==8 and not profile_page: continue
-		var y := 116+i*51+(15 if i>=4 else 0)
+		if i>=8 and not profile_page: continue
+		var y := 116+i*50+(13 if i>=4 else 0)
 		var color := GOLD if i==section else (TEAL if i==8 else INK)
-		_btn(TABS[i],14,y,207,44,"tab/"+str(i),color,19)
-	_rect(27,322,180,1,Color("#46667a"),0)
-	_btn("Export CSV",14,590,207,40,"export",MINT)
-	_btn("Back to game",14,637,207,52,"back",PAPER)
+		_btn(TABS[i],14,y,207,41,"tab/"+str(i),color,19)
+	_rect(27,320,180,1,Color("#46667a"),0)
+	_btn("Math CSV" if section==9 else "Export CSV",14,626,207,39,"export",MINT)
+	_btn("Back to game",14,671,207,41,"back",PAPER)
 	_title(TABS[section],271,18,606,55)
 	if section in [0,2,3]:
 		_btn("Current",956,25,128,43,"current",MINT if legacy else TEAL)
@@ -216,6 +217,7 @@ func _draw_page() -> void:
 		6: _difficulty()
 		7: _audio()
 		8: profile_page.draw()
+		9: reading_report.draw(self)
 
 func _keypad() -> void:
 	var numeric := panel=="number"
@@ -260,7 +262,7 @@ func _popup() -> void:
 	var detail := ""
 	match panel:
 		"export":
-			caption="CSV saved" if export_path else "Export failed"
+			caption=("Playtest HTML + JSON saved" if export_path.ends_with(".html") else "CSV saved") if export_path else "Export failed"
 			detail=export_path if export_path else "Check that the local save folder is writable."
 		"recovery":
 			caption="Recovery key" if status=="created" else "Key not created"
@@ -268,6 +270,12 @@ func _popup() -> void:
 		"saved":
 			caption="PIN changed" if not game.record.failed else "PIN could not be saved"
 			detail="Use the new code next time you open the parent area." if not game.record.failed else "Check the local save folder and try again."
+		"reading_failed":
+			caption="Reading reset canceled"
+			detail=game.profiles.error
+		"reading_reset":
+			caption="Reset reading for "+game.profiles.label()+"?"
+			detail="Clear reading history, story trails and collected pages. Keep reading settings, coins, math records and other adventures. A backup is saved first."
 		"reset":
 			caption="Reset this skill?"
 			detail="%s will restart at level %d. Future answers will determine the next level. Other skills, past reports and adventure progress will stay."%[NAMES[target],data.settings.start]
@@ -278,9 +286,9 @@ func _popup() -> void:
 		detail=game.profiles.label()+"\n"+detail
 	_title(caption,317,185,646,69,27,INK,true)
 	_txt(detail,346,258,588,161,20,INK,false,true,true)
-	if panel in ["reset","restore"]:
+	if panel in ["reset","restore","reading_reset"]:
 		_btn("Cancel",383,456,232,57,"back",MINT,20)
-		_btn("Reset skill" if panel=="reset" else "Restore",661,456,232,57,"yes",GOLD,20)
+		_btn("Reset reading" if panel=="reading_reset" else "Reset skill" if panel=="reset" else "Restore",661,456,232,57,"yes",GOLD,20)
 	else:
 		_btn("Done",461,456,358,57,"back",GOLD,20)
 
@@ -348,7 +356,7 @@ func _overview() -> void:
 		_txt("Earlier questions may have shown the answer. Help records are limited.",293,179,855,34,18,WHITE)
 	else:
 		_txt("Today    /    "+str(data.daily.day),295,135,404,34,18,GOLD,true)
-		_txt("%d of %d questions"%[data.daily.count,cfg.goal],295,165,396,48,27,WHITE,true)
+		_txt("%d of "%data.daily.count+reading_report.amount(cfg.goal,"question"),295,165,396,48,27,WHITE,true)
 		_bar(673,165,528,21,float(data.daily.count)/cfg.goal,GOLD)
 	_rect(270,249,567,368,WHITE,16)
 	_rect(853,249,382,368,WHITE,16)
@@ -535,7 +543,7 @@ func _audio() -> void:
 	_rect(270,126,965,308,WHITE)
 	for i in 3:
 		var key: String=["voice","music","fx"][i]
-		var caption: String=["Spoken instructions","Background music","Sound effects"][i]
+		var caption: String=["Narration","Background music","Sound effects"][i]
 		var enabled: bool=data.settings.voice if i==0 else data[key]
 		var y := 127+i*102
 		var level := int(data[key+"_volume"])
@@ -624,6 +632,9 @@ func _enter() -> void:
 func _command(id:String) -> void:
 	if not is_inside_tree(): return
 	status=""
+	if unlocked and section==9 and panel=="" and id.begins_with("literacy/") and not game.profiles.blocked:
+		reading_report.command(self,id)
+		return
 	if unlocked and section==8 and panel=="" and (profile_page.dialog or id.begins_with("profile/")):
 		profile_page.command(id)
 		return
@@ -647,7 +658,7 @@ func _command(id:String) -> void:
 		if id=="apply" or buffer.length()==4: _enter()
 	elif unlocked:
 		if id.begins_with("tab/"):
-			if id=="tab/8" and not profile_page: return
+			if id in ["tab/8","tab/9"] and not profile_page: return
 			section=int(id.get_slice("/",1))
 			page=0
 			if section==1: legacy=false
@@ -670,6 +681,11 @@ func _command(id:String) -> void:
 			target=id.get_slice("/",1)
 			panel="reset"
 		elif id=="yes":
+			if panel=="reading_reset":
+				if game.profile_action("reading"):return
+				panel="reading_failed"
+				_draw_page()
+				return
 			if panel=="reset": learn.reset_skill(target)
 			if panel=="restore": learn.restore_defaults()
 			panel=""

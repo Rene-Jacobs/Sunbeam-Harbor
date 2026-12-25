@@ -46,9 +46,13 @@ def check_source(root):
     for name, expected in APPROVED['game'].items():
         p = root / name
         require(p.is_file() and not p.is_symlink(), 'Invalid input')
-        data = p.read_bytes().replace(b'\r\n', b'\n')
+        data = p.read_bytes()
+        if name != 'speech.bank':
+            data = data.replace(b'\r\n', b'\n')
         require(hashlib.sha256(data).hexdigest() == expected, 'Review changed input ' + name)
         scan(data)
+        if name in ('speech.bank','speech.json'):
+            continue
         for ref in re.findall(rb'res://([^"]+)"', data):
             require(ref.decode() in actual, 'Unapproved dependency')
     print('Approved game files and dependencies:', len(actual))
@@ -62,7 +66,7 @@ def check_exe(data):
     require(start > 0 and header[:6] == (b'GDPC', 4, 4, 8, 0, 2), 'Unexpected pack format')
     base, pos = (start + n for n in header[-2:])
     expected = {'project.binary', 'main.tscn.remap', '.godot/global_script_class_cache.cfg',
-                '.godot/uid_cache.bin', 'converted-scene'}
+                '.godot/uid_cache.bin', 'converted-scene', 'speech.bank', 'speech.json'}
     for name in APPROVED['game']:
         if name.endswith('.gd'):
             expected.update([name+'.remap', name+'c'])
@@ -82,6 +86,9 @@ def check_exe(data):
         expected.remove(logical)
         content = data[base+offset:base+offset+length]
         require(len(content) == length, 'Truncated entry')
+        if name in ('speech.bank','speech.json'):
+            normalized = content if name == 'speech.bank' else content.replace(b'\r\n', b'\n')
+            require(hashlib.sha256(normalized).hexdigest() == APPROVED['game'][name], 'Changed speech data')
         if name.endswith('.gdc'):
             require(content[:4] == b'GDSC', 'Unrecognized script')
             raw_size = struct.unpack_from('<I', content, 8)[0]
@@ -119,7 +126,8 @@ def check_play(folder):
         else:
             scan(data)
         if name == 'Licenses.txt':
-            require(data.startswith(b'Sunbeam Harbor  |  ') and b'Godot Engine contributors' in data,
+            require(data.startswith(b'Sunbeam Harbor  |  ') and b'Godot Engine contributors' in data
+                    and b'en_US-kristin-medium' in data and b'AI-generated' in data,
                     'Missing game or engine credits')
         if name.endswith('.html'):
             images = re.findall(rb'data:image/png;base64,([a-zA-Z0-9+/=]+)', data)
